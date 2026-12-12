@@ -5,6 +5,7 @@ import MainLayout from "./layouts/MainLayout";
 import DashboardPage from "./pages/DashboardPage";
 import IssuesPage from "./pages/IssuesPage";
 import LoginPage from "./pages/LoginPage";
+import PRDWorkspacePage from "./pages/PRDWorkspacePage";
 import RegisterPage from "./pages/RegisterPage";
 import WorkspacePage from "./pages/WorkspacePage";
 
@@ -38,10 +39,7 @@ export default function App() {
             <Route index element={<DashboardPage />} />
             <Route path="workspace" element={<WorkspacePage />} />
             <Route path="issues" element={<IssuesPage />} />
-            <Route
-              path="prd"
-              element={<PlaceholderModule title="PRD Workspace" />}
-            />
+            <Route path="prd" element={<PRDWorkspacePage />} />
             <Route
               path="settings"
               element={<PlaceholderModule title="Settings" />}

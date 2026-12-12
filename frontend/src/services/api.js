@@ -93,4 +93,30 @@ export const investigationsAPI = {
     }),
 };
 
+export const prdAPI = {
+  list: () => api.get("/api/v1/product-requirements"),
+  create: (data) => api.post("/api/v1/product-requirements", data),
+  get: (prdId) => api.get(`/api/v1/product-requirements/${prdId}`),
+  analyze: (prdId) => api.post(`/api/v1/product-requirements/${prdId}/analyze`),
+  challengeSolution: (prdId, proposedSolution) =>
+    api.post(`/api/v1/product-requirements/${prdId}/challenge-solution`, {
+      proposed_solution: proposedSolution,
+    }),
+  generatePrd: (prdId, extraContext = "") =>
+    api.post(`/api/v1/product-requirements/${prdId}/generate-prd`, {
+      extra_context: extraContext,
+    }),
+  submitReview: (prdId, approvalStatus, feedback = "") =>
+    api.post(`/api/v1/product-requirements/${prdId}/reviews`, {
+      approval_status: approvalStatus,
+      feedback,
+    }),
+  createConflict: (prdId, data) =>
+    api.post(`/api/v1/product-requirements/${prdId}/conflicts`, data),
+  resolveConflict: (conflictId, data) =>
+    api.post(`/api/v1/conflicts/${conflictId}/resolve`, data),
+  generateTickets: (prdId) =>
+    api.post(`/api/v1/product-requirements/${prdId}/generate-tickets`),
+};
+
 export default api;
