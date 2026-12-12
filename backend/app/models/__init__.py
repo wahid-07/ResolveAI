@@ -13,6 +13,15 @@ from app.models.bug_resolution import (
     InvestigationEvidence,
     TestExecution,
 )
+from app.models.product_management import (
+    EngineeringTicketLink,
+    PRDConflict,
+    PRDRequirementItem,
+    PRDStakeholder,
+    PRDVersion,
+    ProductDecision,
+    ProductRequirement,
+)
 
 __all__ = [
     "User",
@@ -26,4 +35,11 @@ __all__ = [
     "InvestigationEvidence",
     "FixProposal",
     "TestExecution",
+    "ProductRequirement",
+    "PRDVersion",
+    "PRDRequirementItem",
+    "PRDStakeholder",
+    "PRDConflict",
+    "ProductDecision",
+    "EngineeringTicketLink",
 ]
