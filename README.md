@@ -49,13 +49,12 @@ $env:PYTHONPATH="."
 - **Auth:** `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`
 - **Users (Admin):** `GET /api/v1/users`, `PATCH /api/v1/users/{user_id}/role`
 - **Issues:** `POST /api/v1/issues`, `GET /api/v1/issues`, `GET /api/v1/issues/{issue_id}`, `PATCH /api/v1/issues/{issue_id}`, `DELETE /api/v1/issues/{issue_id}`
-- **Conversations & Chat:** `POST /api/v1/conversations`, `GET /api/v1/conversations`, `GET /api/v1/conversations/{conversation_id}`, `GET /api/v1/conversations/{conversation_id}/messages`, `POST /api/v1/conversations/{conversation_id}/messages`
+- **Conversations & AI Chat:** `POST /api/v1/conversations`, `GET /api/v1/conversations`, `GET /api/v1/conversations/{conversation_id}`, `GET /api/v1/conversations/{conversation_id}/messages`, `POST /api/v1/conversations/{conversation_id}/messages`, `GET /api/v1/conversations/{conversation_id}/workflow`, `GET /api/v1/conversations/{conversation_id}/classification-history`, `POST /api/v1/conversations/{conversation_id}/reclassify`
 
-## Known Limitations (Day 2)
-- Gemini AI Orchestrator is not wired yet; `POST /conversations/{id}/messages` stores a Day 2 placeholder assistant reply.
-- `pgvector` is not yet installed in local PostgreSQL 18 (planned before Day 6 RAG).
-- Frontend stores JWT access token in `sessionStorage` for local development (see `docs/decisions.md` for security trade-offs).
+## Known Limitations
+See `docs/known-limitations.md`.
 
 ## Project Status
 - **Day 1:** Project foundation, PostgreSQL schema, Alembic, React shell.
-- **Day 2:** JWT Auth, RBAC, Issues CRUD, Persistent Conversations/Messages, Frontend integration, Pytest suite.
+- **Day 2:** JWT Auth, RBAC, Issues CRUD, Persistent Conversations/Messages, Frontend integration, Pytest & Playwright suites.
+- **Day 3:** Gemini (`gemini-3.5-flash-lite`) integration, AI Orchestrator, Intelligent Requirement Gathering, Explainable Classification & Revision History, AI Evaluation (`docs/day-3-implementation.md`).

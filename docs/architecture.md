@@ -12,11 +12,12 @@ ResolveAI is an autonomous AI Product and Engineering Agent that understands bus
   - Auth & RBAC (`app/core/security.py`, `app/api/deps.py`, `app/api/routes/auth.py`, `users.py`)
   - Issue Management (`app/api/routes/issues.py`)
   - Persistent Conversations & Messages (`app/api/routes/conversations.py`)
+- **AI Intelligence Layer (`app/services/ai/`):**
+  - `GeminiClient`: async `google-genai` wrapper with timeouts, bounded retries, Pydantic validation, token/latency tracking.
+  - `AIOrchestrator`: coordinates `RequirementAgent` and `ClassificationAgent`, persists `ConversationWorkflowState`, `ClassificationHistory`, and `AIExecutionLog`.
 - **Data Layer (PostgreSQL 18 + SQLAlchemy 2 + Alembic):**
-  - `users`: accounts, bcrypt password hashes, roles (`user`, `developer`, `admin`)
-  - `conversations`: user-owned chat sessions
-  - `messages`: ordered user & assistant messages
-  - `issues`: title, description, `category` (exposed as `issue_type`), `status`, `priority`, `classification_reason`, `expected_behavior`, `actual_behavior`, `created_by`, `assigned_to`, `conversation_id`, `created_at`, `updated_at`
+  - `users`, `conversations`, `messages`, `issues`
+  - `conversation_workflow_states`, `classification_histories`, `ai_execution_logs`
 
 ## 3. Authentication vs Authorization (RBAC)
 - **Authentication (Who are you?):** Verifying identity via email/password (`POST /api/v1/auth/login`) and validating signed HS256 JWT tokens on protected endpoints (`get_current_user`). Invalid/missing/expired tokens return `401 Unauthorized`.
