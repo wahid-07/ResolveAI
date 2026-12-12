@@ -26,3 +26,7 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Sandbox runtime artifacts
+sandbox_app/sandbox.db
+sandbox_app/logs/
