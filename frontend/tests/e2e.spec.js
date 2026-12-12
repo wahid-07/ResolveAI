@@ -279,13 +279,17 @@ test("Forgot Password and Reset Password UI flow", async ({ page }) => {
   const oldPass = "OldPass123";
   const newPass = "NewPass123";
 
-  // 1. Register user & logout
+  // 1. Register user, capture pre-reset JWT, & logout
   await page.goto("/register");
   await page.getByPlaceholder("Aarav Sharma").fill("Reset E2E User");
   await page.getByPlaceholder("you@company.com").fill(uniqueEmail);
   await page.getByPlaceholder("Min 8 chars, include letters & numbers").fill(oldPass);
   await page.getByRole("button", { name: "Create Account" }).click();
   await expect(page).toHaveURL(/\/$/);
+  const preResetToken = await page.evaluate(() =>
+    sessionStorage.getItem("resolveai_access_token")
+  );
+  expect(preResetToken).toBeTruthy();
 
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(page).toHaveURL(/\/login$/);
@@ -293,13 +297,17 @@ test("Forgot Password and Reset Password UI flow", async ({ page }) => {
   // 2. Navigate to Forgot Password & request reset link
   await page.getByRole("link", { name: "Forgot Password?" }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
+  await expect(page.getByRole("heading", { name: "Forgot Password" })).toBeVisible();
+
+  const emailInput = page.getByPlaceholder("you@company.com");
+  await emailInput.fill(uniqueEmail);
+  await expect(emailInput).toHaveValue(uniqueEmail);
 
   const fpPromise = page.waitForResponse(
     (res) =>
       res.url().includes("/api/v1/auth/forgot-password") &&
       res.request().method() === "POST"
   );
-  await page.getByPlaceholder("you@company.com").fill(uniqueEmail);
   await page.getByRole("button", { name: "Send Reset Link" }).click();
   expect((await fpPromise).status()).toBe(200);
   await expect(
@@ -342,6 +350,19 @@ test("Forgot Password and Reset Password UI flow", async ({ page }) => {
   await page.getByRole("button", { name: "Sign In" }).click();
   expect((await newLoginPromise).status()).toBe(200);
   await expect(page).toHaveURL(/\/$/);
+
+  // Verify pre-reset JWT is invalidated (401) and newly issued JWT works (200)
+  const postResetToken = await page.evaluate(() =>
+    sessionStorage.getItem("resolveai_access_token")
+  );
+  const oldJwtCheck = await page.request.get(`${API_URL}/api/v1/auth/me`, {
+    headers: { Authorization: `Bearer ${preResetToken}` },
+  });
+  expect(oldJwtCheck.status()).toBe(401);
+  const newJwtCheck = await page.request.get(`${API_URL}/api/v1/auth/me`, {
+    headers: { Authorization: `Bearer ${postResetToken}` },
+  });
+  expect(newJwtCheck.status()).toBe(200);
 
   // 5. Reusing the same reset link must fail (400)
   await page.goto(resetLink);
