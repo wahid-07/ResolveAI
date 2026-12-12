@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
-import { Plus, RefreshCw } from "lucide-react";
-import { issuesAPI } from "../services/api";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  GitPullRequest,
+  Loader2,
+  Play,
+  Plus,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Wrench,
+  XCircle,
+} from "lucide-react";
+import { investigationsAPI, issuesAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
 const ISSUE_TYPES = [
@@ -41,7 +53,10 @@ export default function IssuesPage() {
   const [actualBehavior, setActualBehavior] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const canUpdateStatus =
+  const [invDetail, setInvDetail] = useState(null);
+  const [invBusy, setInvBusy] = useState(false);
+
+  const canAuthorizeFix =
     user?.role === "admin" || user?.role === "developer";
 
   const fetchIssues = async () => {
@@ -64,6 +79,28 @@ export default function IssuesPage() {
   useEffect(() => {
     fetchIssues();
   }, [statusFilter]);
+
+  const loadInvestigationForIssue = async (issueId) => {
+    if (!issueId) {
+      setInvDetail(null);
+      return;
+    }
+    try {
+      const listRes = await investigationsAPI.listForIssue(issueId);
+      if (listRes.data.length > 0) {
+        const detailRes = await investigationsAPI.getDetail(listRes.data[0].id);
+        setInvDetail(detailRes.data);
+      } else {
+        setInvDetail(null);
+      }
+    } catch {
+      setInvDetail(null);
+    }
+  };
+
+  useEffect(() => {
+    loadInvestigationForIssue(selected?.id);
+  }, [selected?.id]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -103,6 +140,31 @@ export default function IssuesPage() {
       setError(err.response?.data?.detail || "Failed to update status");
     }
   };
+
+  const runInvAction = async (fn) => {
+    if (invBusy) return;
+    setInvBusy(true);
+    setError("");
+    try {
+      await fn();
+      if (selected?.id) {
+        await loadInvestigationForIssue(selected.id);
+      }
+    } catch (err) {
+      setError(err.response?.data?.detail || "Investigation action failed");
+    } finally {
+      setInvBusy(false);
+    }
+  };
+
+  const inv = invDetail?.investigation;
+  const evidence = invDetail?.evidence || [];
+  const proposals = invDetail?.fix_proposals || [];
+  const testExecs = invDetail?.test_executions || [];
+  const latestProposal =
+    proposals.length > 0 ? proposals[proposals.length - 1] : null;
+  const latestTest =
+    testExecs.length > 0 ? testExecs[testExecs.length - 1] : null;
 
   return (
     <div className="space-y-6">
@@ -244,7 +306,7 @@ export default function IssuesPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white border rounded-xl overflow-hidden">
+        <div className="bg-white border rounded-xl overflow-hidden">
           <div className="p-4 border-b font-semibold">
             Issues ({issues.length})
           </div>
@@ -279,59 +341,288 @@ export default function IssuesPage() {
           )}
         </div>
 
-        <div className="bg-white border rounded-xl p-5">
+        <div className="lg:col-span-2 bg-white border rounded-xl p-6 space-y-6">
           {selected ? (
-            <div className="space-y-4">
-              <div>
-                <span className="text-xs uppercase text-blue-600 font-semibold">
-                  {selected.issue_type}
-                </span>
-                <h4 className="text-lg font-bold text-slate-900 mt-1">
-                  {selected.title}
-                </h4>
-              </div>
-              <p className="text-sm text-slate-600 whitespace-pre-wrap">
-                {selected.description}
-              </p>
+            <>
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span className="text-xs uppercase text-blue-600 font-semibold">
+                      {selected.issue_type}
+                    </span>
+                    <h4 className="text-xl font-bold text-slate-900 mt-1">
+                      {selected.title}
+                    </h4>
+                  </div>
 
-              {selected.expected_behavior && (
-                <div className="text-xs bg-slate-50 p-3 rounded-lg">
-                  <span className="font-semibold">Expected: </span>
-                  {selected.expected_behavior}
-                </div>
-              )}
-
-              {selected.actual_behavior && (
-                <div className="text-xs bg-slate-50 p-3 rounded-lg">
-                  <span className="font-semibold">Actual: </span>
-                  {selected.actual_behavior}
-                </div>
-              )}
-
-              <div className="pt-2 border-t">
-                <p className="text-xs text-slate-500 mb-1">
-                  Status: <span className="font-semibold">{selected.status}</span>
-                </p>
-                {canUpdateStatus && (
-                  <select
-                    value={selected.status}
-                    onChange={(e) =>
-                      handleStatusChange(selected.id, e.target.value)
+                  <button
+                    disabled={invBusy}
+                    onClick={() =>
+                      runInvAction(async () => {
+                        const res = await investigationsAPI.start(selected.id);
+                        setInvDetail(res.data);
+                      })
                     }
-                    className="w-full border rounded-lg px-3 py-2 text-sm mt-1"
+                    className="bg-slate-900 text-white px-3.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
                   >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                    {invBusy ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Search size={14} />
+                    )}
+                    Investigate Bug
+                  </button>
+                </div>
+
+                <p className="text-sm text-slate-600 whitespace-pre-wrap">
+                  {selected.description}
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {selected.expected_behavior && (
+                    <div className="text-xs bg-slate-50 p-3 rounded-lg">
+                      <span className="font-semibold">Expected: </span>
+                      {selected.expected_behavior}
+                    </div>
+                  )}
+                  {selected.actual_behavior && (
+                    <div className="text-xs bg-slate-50 p-3 rounded-lg">
+                      <span className="font-semibold">Actual: </span>
+                      {selected.actual_behavior}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-2 border-t flex items-center gap-4">
+                  <p className="text-xs text-slate-500">
+                    Status:{" "}
+                    <span className="font-semibold">{selected.status}</span>
+                  </p>
+                  {canAuthorizeFix && (
+                    <select
+                      value={selected.status}
+                      onChange={(e) =>
+                        handleStatusChange(selected.id, e.target.value)
+                      }
+                      className="border rounded-lg px-3 py-1.5 text-xs"
+                    >
+                      {STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
               </div>
-            </div>
+
+              {inv && (
+                <div className="border-t pt-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h5 className="font-semibold text-slate-900">
+                      Autonomous Investigation ({inv.status})
+                    </h5>
+                    {inv.confidence != null && (
+                      <span className="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">
+                        Confidence: {Math.round(inv.confidence * 100)}%
+                      </span>
+                    )}
+                  </div>
+
+                  {inv.root_cause && (
+                    <div className="p-3.5 rounded-lg bg-slate-50 border text-xs space-y-1">
+                      <p className="font-semibold text-slate-800">
+                        {inv.is_root_cause_confirmed
+                          ? "Confirmed Root Cause"
+                          : "Suspected Cause (Needs Evidence)"}
+                      </p>
+                      <p className="text-slate-700">{inv.root_cause}</p>
+                    </div>
+                  )}
+
+                  {evidence.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-slate-700">
+                        Evidence Collected ({evidence.length} tools)
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {evidence.map((ev) => (
+                          <div
+                            key={ev.id}
+                            className="p-2.5 rounded-lg border bg-white text-xs"
+                          >
+                            <p className="font-semibold text-slate-800">
+                              {ev.tool_name} ({ev.evidence_type})
+                            </p>
+                            <p className="text-slate-600 mt-0.5">{ev.summary}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      disabled={invBusy}
+                      onClick={() =>
+                        runInvAction(() =>
+                          investigationsAPI.proposeFix(inv.id)
+                        )
+                      }
+                      className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                    >
+                      <Wrench size={13} />
+                      Propose Fix
+                    </button>
+
+                    <button
+                      disabled={invBusy}
+                      onClick={() =>
+                        runInvAction(() =>
+                          investigationsAPI.runTests(
+                            inv.id,
+                            latestProposal?.approval_status === "approved"
+                              ? latestProposal.id
+                              : null
+                          )
+                        )
+                      }
+                      className="bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 hover:bg-slate-200 disabled:opacity-50 cursor-pointer"
+                    >
+                      <Play size={13} />
+                      Run Sandbox Tests
+                    </button>
+                  </div>
+
+                  {latestProposal && (
+                    <div className="p-4 rounded-xl border bg-slate-50 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-slate-900">
+                          Fix Proposal #{latestProposal.attempt_number} —{" "}
+                          {latestProposal.target_file}
+                        </span>
+                        <span className="uppercase font-semibold px-2 py-0.5 rounded bg-white border">
+                          {latestProposal.approval_status}
+                        </span>
+                      </div>
+                      <p className="text-slate-700">{latestProposal.explanation}</p>
+                      <p className="text-slate-500">
+                        Rollback: {latestProposal.rollback_plan}
+                      </p>
+
+                      {canAuthorizeFix &&
+                        latestProposal.approval_status === "pending" && (
+                          <div className="flex gap-2 pt-2">
+                            <button
+                              disabled={invBusy}
+                              onClick={() =>
+                                runInvAction(() =>
+                                  investigationsAPI.approveFix(
+                                    inv.id,
+                                    latestProposal.id,
+                                    "approved"
+                                  )
+                                )
+                              }
+                              className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 cursor-pointer"
+                            >
+                              <ShieldCheck size={14} />
+                              Approve Fix
+                            </button>
+                            <button
+                              disabled={invBusy}
+                              onClick={() =>
+                                runInvAction(() =>
+                                  investigationsAPI.approveFix(
+                                    inv.id,
+                                    latestProposal.id,
+                                    "rejected"
+                                  )
+                                )
+                              }
+                              className="bg-red-600 text-white px-3 py-1.5 rounded-lg font-medium cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
+                    </div>
+                  )}
+
+                  {latestTest && (
+                    <div className="p-3.5 rounded-xl border text-xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold flex items-center gap-1.5">
+                          {latestTest.passed ? (
+                            <CheckCircle2 size={15} className="text-emerald-600" />
+                          ) : (
+                            <XCircle size={15} className="text-red-600" />
+                          )}
+                          Sandbox Test Run (Exit {latestTest.exit_code})
+                        </span>
+                        <span className="text-slate-500">
+                          {latestTest.duration_ms}ms
+                        </span>
+                      </div>
+
+                      {!latestTest.passed && (
+                        <div className="flex gap-2">
+                          <button
+                            disabled={invBusy}
+                            onClick={() =>
+                              runInvAction(() => investigationsAPI.retry(inv.id))
+                            }
+                            className="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-medium cursor-pointer"
+                          >
+                            Retry Recovery
+                          </button>
+                          <button
+                            disabled={invBusy}
+                            onClick={() =>
+                              runInvAction(() =>
+                                investigationsAPI.escalate(
+                                  inv.id,
+                                  "Escalated from UI after failed test run.",
+                                  "Engineer review required."
+                                )
+                              )
+                            }
+                            className="bg-red-600 text-white px-3 py-1.5 rounded-lg font-medium cursor-pointer"
+                          >
+                            Escalate
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {inv.pr_details && (
+                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+                      <p className="font-semibold text-emerald-900 flex items-center gap-1.5">
+                        <GitPullRequest size={14} />
+                        PR Prepared ({inv.pr_details.branch_name})
+                      </p>
+                      <p className="text-emerald-800">{inv.pr_details.note}</p>
+                    </div>
+                  )}
+
+                  {inv.escalation_report && (
+                    <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
+                      <p className="font-semibold text-amber-900 flex items-center gap-1.5">
+                        <AlertTriangle size={14} />
+                        Escalation Report
+                      </p>
+                      <p className="text-amber-800">
+                        {inv.escalation_report.escalation_reason}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           ) : (
             <p className="text-sm text-slate-500">
-              Select an issue to view details.
+              Select an issue to view details and run autonomous investigation.
             </p>
           )}
         </div>

@@ -68,4 +68,29 @@ export const conversationsAPI = {
     api.get(`/api/v1/conversations/${id}/classification-history`),
 };
 
+export const investigationsAPI = {
+  start: (issueId) => api.post(`/api/v1/issues/${issueId}/investigations`),
+  listForIssue: (issueId) => api.get(`/api/v1/issues/${issueId}/investigations`),
+  getDetail: (invId) => api.get(`/api/v1/investigations/${invId}`),
+  proposeFix: (invId, targetFile = "app/services/metrics_service.py") =>
+    api.post(`/api/v1/investigations/${invId}/propose-fix`, {
+      target_file: targetFile,
+    }),
+  approveFix: (invId, fixProposalId, decision = "approved") =>
+    api.post(`/api/v1/investigations/${invId}/approve-fix`, {
+      fix_proposal_id: fixProposalId,
+      decision,
+    }),
+  runTests: (invId, fixProposalId = null) =>
+    api.post(`/api/v1/investigations/${invId}/run-tests`, {
+      fix_proposal_id: fixProposalId,
+    }),
+  retry: (invId) => api.post(`/api/v1/investigations/${invId}/retry`),
+  escalate: (invId, reason, recommendedAction) =>
+    api.post(`/api/v1/investigations/${invId}/escalate`, {
+      reason,
+      recommended_action: recommendedAction,
+    }),
+};
+
 export default api;
