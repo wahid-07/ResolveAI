@@ -25,8 +25,20 @@ class Issue(Base):
     confidence: Mapped[float | None] = mapped_column(
         Float, nullable=True
     )
+    classification_reason: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+    expected_behavior: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+    actual_behavior: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
     created_by: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id")
+    )
+    assigned_to: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True
     )
     conversation_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("conversations.id"), nullable=True
@@ -34,3 +46,10 @@ class Issue(Base):
     created_at: Mapped[DateTime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    updated_at: Mapped[DateTime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    @property
+    def issue_type(self) -> str:
+        return self.category
