@@ -26,3 +26,12 @@ See also `docs/decisions.md` for Day 1–2 decisions.
 ## Decision 19: Isolated Temp Working Copy for Fix Validation
 - **Considered:** Modifying `sandbox_app/` in-place vs copying to an isolated temp directory (`tempfile.mkdtemp` + `shutil.copytree`).
 - **Implemented:** `FixAgent.apply_patch_in_isolated_sandbox` patches a temporary copy so the original reproducible bug in `sandbox_app/` stays intact for repeated demonstrations and production is never touched.
+
+## Decision 20: Reuse Existing `issues` Table for PRD Engineering Tickets
+- **Considered:** Creating a separate `engineering_tickets` table vs linking `PRDRequirementItem` to existing `issues` via `engineering_ticket_links`.
+- **Implemented:** `EngineeringTicketLink` links `product_requirements` + `requirement_key` to `issues.id`.
+- **Reason:** Avoids duplicate ticket/issue systems and lets generated tickets immediately use Day 2–4 RBAC, status tracking, and bug investigation workflows.
+
+## Decision 21: Immutable `PRDVersion` Snapshots + Approval Reset on Edit
+- **Implemented:** Every PRD update or conflict resolution inserts a new `PRDVersion` row; editing an `approved` PRD transitions it to `changes_requested` and resets stakeholder approvals to `pending`.
+- **Reason:** Prevents silent overwriting of agreed requirements and preserves full auditability.

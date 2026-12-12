@@ -53,6 +53,8 @@ $env:PYTHONPATH="."
 
 - **Bug Investigations:** `POST /api/v1/issues/{issue_id}/investigations`, `GET /api/v1/issues/{issue_id}/investigations`, `GET /api/v1/investigations/{investigation_id}`, `GET /api/v1/investigations/{investigation_id}/evidence`, `POST /api/v1/investigations/{investigation_id}/propose-fix`, `POST /api/v1/investigations/{investigation_id}/approve-fix`, `POST /api/v1/investigations/{investigation_id}/run-tests`, `POST /api/v1/investigations/{investigation_id}/retry`, `POST /api/v1/investigations/{investigation_id}/escalate`
 
+- **Product Management (PRDs, Conflicts, Tickets):** `POST/GET /api/v1/product-requirements`, `GET/PATCH /api/v1/product-requirements/{prd_id}`, `GET /.../versions`, `POST /.../analyze`, `POST /.../challenge-solution`, `POST /.../generate-prd`, `POST /.../generate-acceptance-criteria`, `POST /.../generate-metrics`, `POST /.../analyze-dependencies`, `POST /.../stakeholders`, `POST /.../reviews`, `POST /.../conflicts`, `POST /api/v1/conflicts/{conflict_id}/resolve`, `POST /.../generate-tickets`
+
 ## Known Limitations
 See `docs/known-limitations.md`.
 
@@ -61,3 +63,4 @@ See `docs/known-limitations.md`.
 - **Day 2:** JWT Auth, RBAC, Issues CRUD, Persistent Conversations/Messages, Frontend integration, Pytest & Playwright suites.
 - **Day 3:** Gemini (`gemini-3.5-flash-lite`) integration, AI Orchestrator, Intelligent Requirement Gathering, Explainable Classification & Revision History (`docs/day-3-implementation.md`).
 - **Day 4:** Sandbox Collection App, Controlled Investigation Tools, Evidence-Based RCA, Authorized Isolated Sandbox Fix, Test Validation, Bounded Recovery & Escalation, Local PR Preparation (`docs/day-4-implementation.md`).
+- **Day 5:** Autonomous Product Requirement Management, Solution Challenging, Versioned PRDs, Stakeholder Approvals, Conflict Resolution, Linked Engineering Tickets (`docs/day-5-implementation.md`).
