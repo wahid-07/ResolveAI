@@ -26,11 +26,17 @@ export default function ForgotPasswordPage() {
         setDevResetLink(res.data.dev_reset_link);
       }
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      if (Array.isArray(detail)) {
-        setError(detail.map((d) => d.msg).join(", "));
+      if (!err.response) {
+        setError(
+          "Unable to reach the backend server. Please ensure the API is running."
+        );
       } else {
-        setError(detail || "Unable to process request. Please try again.");
+        const detail = err.response?.data?.detail;
+        if (Array.isArray(detail)) {
+          setError(detail.map((d) => d.msg).join(", "));
+        } else {
+          setError(detail || "Unable to process request. Please try again.");
+        }
       }
     } finally {
       setSubmitting(false);
