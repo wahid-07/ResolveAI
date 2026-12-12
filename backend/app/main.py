@@ -2,7 +2,14 @@ from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from app.api.routes import auth, conversations, investigations, issues, users
+from app.api.routes import (
+    auth,
+    conversations,
+    investigations,
+    issues,
+    product_requirements,
+    users,
+)
 from app.core.config import settings
 from app.db.session import get_db
 
@@ -25,6 +32,7 @@ app.include_router(users.router)
 app.include_router(issues.router)
 app.include_router(conversations.router)
 app.include_router(investigations.router)
+app.include_router(product_requirements.router)
 
 
 @app.get("/")
