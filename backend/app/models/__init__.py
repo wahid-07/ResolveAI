@@ -1,4 +1,5 @@
 from app.models.user import User
+from app.models.password_reset import PasswordResetToken
 from app.models.conversation import Conversation
 from app.models.message import Message
 from app.models.issue import Issue
@@ -36,6 +37,7 @@ from app.models.knowledge_ownership import (
 
 __all__ = [
     "User",
+    "PasswordResetToken",
     "Conversation",
     "Message",
     "Issue",

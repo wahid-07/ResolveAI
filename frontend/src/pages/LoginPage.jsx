@@ -65,9 +65,17 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-sm font-medium text-slate-700">
+                Password
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-xs text-blue-600 font-medium hover:underline"
+              >
+                Forgot Password?
+              </Link>
+            </div>
             <div className="flex items-center border rounded-lg px-3 py-2.5 focus-within:ring-2 focus-within:ring-blue-500">
               <Lock size={18} className="text-slate-400 mr-2" />
               <input

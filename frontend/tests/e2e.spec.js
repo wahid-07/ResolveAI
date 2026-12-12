@@ -273,3 +273,37 @@ test.describe("ResolveAI Day 2 E2E Verification", () => {
     ).toHaveText("investigating");
   });
 });
+
+test("Forgot Password and Reset Password UI flow", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Forgot Password?" }).click();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+
+  const fpPromise = page.waitForResponse(
+    (res) =>
+      res.url().includes("/api/v1/auth/forgot-password") &&
+      res.request().method() === "POST"
+  );
+  await page.getByPlaceholder("you@company.com").fill("anyone@example.com");
+  await page.getByRole("button", { name: "Send Reset Link" }).click();
+  expect((await fpPromise).status()).toBe(200);
+  await expect(
+    page.getByText("If an account exists with this email, you will receive password reset instructions.")
+  ).toBeVisible();
+
+  await page.goto("/reset-password?token=invalid_test_token_12345");
+  await page.getByPlaceholder("Min 8 chars, letters & numbers").fill("NewPass123");
+  await page.getByPlaceholder("Re-enter your new password").fill("Mismatch123");
+  await page.getByRole("button", { name: "Reset Password" }).click();
+  await expect(page.getByText("Passwords do not match.")).toBeVisible();
+
+  await page.getByPlaceholder("Re-enter your new password").fill("NewPass123");
+  const rpPromise = page.waitForResponse(
+    (res) =>
+      res.url().includes("/api/v1/auth/reset-password") &&
+      res.request().method() === "POST"
+  );
+  await page.getByRole("button", { name: "Reset Password" }).click();
+  expect((await rpPromise).status()).toBe(400);
+  await expect(page.getByText("Invalid or expired password reset token")).toBeVisible();
+});

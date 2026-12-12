@@ -67,3 +67,33 @@ class TokenResponse(BaseModel):
 
 class RoleUpdateRequest(BaseModel):
     role: Literal["admin", "developer", "user"]
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if not EMAIL_REGEX.match(cleaned):
+            raise ValueError("Invalid email address format")
+        return cleaned
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=10, max_length=255)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, v: str) -> str:
+        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
+            raise ValueError(
+                "Password must contain at least one letter and one number"
+            )
+        return v
+
+
+class MessageStatusResponse(BaseModel):
+    message: str

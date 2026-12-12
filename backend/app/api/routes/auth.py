@@ -1,15 +1,25 @@
+import hashlib
+import secrets
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
+from app.core.config import settings
+from app.core.email import send_password_reset_email
 from app.core.security import (
     create_access_token,
     hash_password,
     verify_password,
 )
 from app.db.session import get_db
+from app.models.knowledge_ownership import AuditEvent
+from app.models.password_reset import PasswordResetToken
 from app.models.user import User
 from app.schemas.auth import (
+    ForgotPasswordRequest,
+    MessageStatusResponse,
+    ResetPasswordRequest,
     TokenResponse,
     UserLoginRequest,
     UserRegisterRequest,
@@ -75,3 +85,104 @@ def login_user(
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+def _hash_reset_token(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+@router.post("/forgot-password", response_model=MessageStatusResponse)
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    db: Session = Depends(get_db),
+):
+    user = db.scalar(select(User).where(User.email == payload.email))
+    if user is not None:
+        now = datetime.now(timezone.utc)
+        active_tokens = db.scalars(
+            select(PasswordResetToken).where(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.used_at.is_(None),
+            )
+        ).all()
+        for tok in active_tokens:
+            tok.used_at = now
+
+        raw_token = secrets.token_urlsafe(32)
+        reset_record = PasswordResetToken(
+            user_id=user.id,
+            token_hash=_hash_reset_token(raw_token),
+            expires_at=now + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES),
+        )
+        db.add(reset_record)
+        db.add(
+            AuditEvent(
+                actor=f"user:{user.id}",
+                action="password_reset_requested",
+                entity_type="user",
+                entity_id=str(user.id),
+                reason="Forgot password requested",
+            )
+        )
+        db.commit()
+
+        reset_link = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={raw_token}"
+        send_password_reset_email(user.email, reset_link)
+
+    return MessageStatusResponse(
+        message="If an account exists with this email, you will receive password reset instructions."
+    )
+
+
+@router.post("/reset-password", response_model=MessageStatusResponse)
+def reset_password(
+    payload: ResetPasswordRequest,
+    db: Session = Depends(get_db),
+):
+    now = datetime.now(timezone.utc)
+    token_hash = _hash_reset_token(payload.token)
+    record = db.scalar(
+        select(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash)
+    )
+    if (
+        record is None
+        or record.used_at is not None
+        or record.expires_at <= now
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired password reset token",
+        )
+
+    user = db.get(User, record.user_id)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired password reset token",
+        )
+
+    user.password_hash = hash_password(payload.new_password)
+    record.used_at = now
+
+    other_tokens = db.scalars(
+        select(PasswordResetToken).where(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.used_at.is_(None),
+            PasswordResetToken.id != record.id,
+        )
+    ).all()
+    for tok in other_tokens:
+        tok.used_at = now
+
+    db.add(
+        AuditEvent(
+            actor=f"user:{user.id}",
+            action="password_reset_completed",
+            entity_type="user",
+            entity_id=str(user.id),
+            reason="Password reset via single-use token",
+        )
+    )
+    db.commit()
+
+    return MessageStatusResponse(message="Password has been reset successfully.")

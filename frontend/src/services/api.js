@@ -46,6 +46,10 @@ export const authAPI = {
   register: (data) => api.post("/api/v1/auth/register", data),
   login: (data) => api.post("/api/v1/auth/login", data),
   me: () => api.get("/api/v1/auth/me"),
+  forgotPassword: (email) =>
+    api.post("/api/v1/auth/forgot-password", { email }),
+  resetPassword: (token, new_password) =>
+    api.post("/api/v1/auth/reset-password", { token, new_password }),
 };
 
 export const issuesAPI = {

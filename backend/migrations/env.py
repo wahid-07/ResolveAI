@@ -28,6 +28,7 @@ from app.models import (
     PRDRequirementItem,
     PRDStakeholder,
     PRDVersion,
+    PasswordResetToken,
     ProductDecision,
     ProductRequirement,
     ResolutionVerification,
