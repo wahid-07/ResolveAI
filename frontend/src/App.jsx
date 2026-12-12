@@ -4,7 +4,9 @@ import { AuthProvider } from "./context/AuthContext";
 import MainLayout from "./layouts/MainLayout";
 import DashboardPage from "./pages/DashboardPage";
 import IssuesPage from "./pages/IssuesPage";
+import KnowledgePage from "./pages/KnowledgePage";
 import LoginPage from "./pages/LoginPage";
+import OwnershipPage from "./pages/OwnershipPage";
 import PRDWorkspacePage from "./pages/PRDWorkspacePage";
 import RegisterPage from "./pages/RegisterPage";
 import WorkspacePage from "./pages/WorkspacePage";
@@ -40,6 +42,8 @@ export default function App() {
             <Route path="workspace" element={<WorkspacePage />} />
             <Route path="issues" element={<IssuesPage />} />
             <Route path="prd" element={<PRDWorkspacePage />} />
+            <Route path="knowledge" element={<KnowledgePage />} />
+            <Route path="ownership" element={<OwnershipPage />} />
             <Route
               path="settings"
               element={<PlaceholderModule title="Settings" />}

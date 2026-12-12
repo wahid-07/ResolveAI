@@ -2,6 +2,8 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Bot,
   Bug,
+  ClipboardCheck,
+  Database,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -16,6 +18,8 @@ const menu = [
   { name: "AI Workspace", to: "/workspace", icon: MessageSquare },
   { name: "Issues", to: "/issues", icon: Bug },
   { name: "PRD Workspace", to: "/prd", icon: FileText },
+  { name: "Knowledge Base", to: "/knowledge", icon: Database },
+  { name: "Ownership", to: "/ownership", icon: ClipboardCheck },
   { name: "Settings", to: "/settings", icon: Settings },
 ];
 

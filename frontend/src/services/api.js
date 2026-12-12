@@ -119,4 +119,38 @@ export const prdAPI = {
     api.post(`/api/v1/product-requirements/${prdId}/generate-tickets`),
 };
 
+export const knowledgeAPI = {
+  listSources: () => api.get("/api/v1/knowledge/sources"),
+  createSource: (data) => api.post("/api/v1/knowledge/sources", data),
+  ingestSource: (sourceId) =>
+    api.post(`/api/v1/knowledge/sources/${sourceId}/ingest`),
+  ask: (query, includeOutdated = true) =>
+    api.post("/api/v1/knowledge/ask", {
+      query,
+      include_outdated: includeOutdated,
+    }),
+  submitFeedback: (data) => api.post("/api/v1/knowledge/feedback", data),
+  listConflicts: () => api.get("/api/v1/knowledge/conflicts"),
+};
+
+export const ownershipAPI = {
+  getIssueOwnership: (issueId) =>
+    api.get(`/api/v1/issues/${issueId}/ownership`),
+  listBlockers: (issueId) => api.get(`/api/v1/issues/${issueId}/blockers`),
+  createBlocker: (issueId, data) =>
+    api.post(`/api/v1/issues/${issueId}/blockers`, data),
+  listFollowUps: () => api.get("/api/v1/follow-ups"),
+  runDueFollowUps: () => api.post("/api/v1/follow-ups/run-due"),
+  acknowledgeFollowUp: (id) =>
+    api.post(`/api/v1/follow-ups/${id}/acknowledge`),
+  completeFollowUp: (id) => api.post(`/api/v1/follow-ups/${id}/complete`),
+  listNotifications: () => api.get("/api/v1/notifications"),
+  markNotificationRead: (id) =>
+    api.post(`/api/v1/notifications/${id}/read`),
+  verifyIssue: (issueId, data) =>
+    api.post(`/api/v1/issues/${issueId}/verification`, data),
+  reopenIssue: (issueId, feedback) =>
+    api.post(`/api/v1/issues/${issueId}/reopen`, { feedback }),
+};
+
 export default api;
