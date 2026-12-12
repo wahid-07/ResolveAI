@@ -149,14 +149,15 @@ test.describe("ResolveAI Day 2 E2E Verification", () => {
         res.url().includes("/messages") && res.request().method() === "POST"
     );
 
-    await page.getByPlaceholder("Describe your problem...").fill(chatMessage);
+    await page.getByPlaceholder("Describe your problem or answer the question...").fill(chatMessage);
     await page.locator('form button[type="submit"]').click();
 
     expect((await createConvPromise).status()).toBe(201);
     expect((await sendMsgPromise).status()).toBe(201);
 
     await expect(page.getByText(chatMessage).first()).toBeVisible();
-    await expect(page.getByText(/\[Day 2 Placeholder\]/).first()).toBeVisible();
+    await expect(page.getByText("Requirement Completeness")).toBeVisible();
+    await expect(page.getByText("Workflow Stage")).toBeVisible();
 
     // Reload to verify PostgreSQL persistence
     const fetchMsgsPromise = page.waitForResponse(

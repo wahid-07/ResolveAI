@@ -63,6 +63,9 @@ export const conversationsAPI = {
   getMessages: (id) => api.get(`/api/v1/conversations/${id}/messages`),
   sendMessage: (id, content) =>
     api.post(`/api/v1/conversations/${id}/messages`, { content }),
+  getWorkflow: (id) => api.get(`/api/v1/conversations/${id}/workflow`),
+  getClassificationHistory: (id) =>
+    api.get(`/api/v1/conversations/${id}/classification-history`),
 };
 
 export default api;
