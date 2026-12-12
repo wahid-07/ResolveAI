@@ -17,7 +17,7 @@ class User(Base):
     )
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(
-        String(30), default="employee"
+        String(30), default="user"
     )
     created_at: Mapped[DateTime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
