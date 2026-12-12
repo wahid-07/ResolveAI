@@ -7,6 +7,8 @@ from app.api.routes import (
     conversations,
     investigations,
     issues,
+    knowledge,
+    ownership,
     product_requirements,
     users,
 )
@@ -33,6 +35,8 @@ app.include_router(issues.router)
 app.include_router(conversations.router)
 app.include_router(investigations.router)
 app.include_router(product_requirements.router)
+app.include_router(knowledge.router)
+app.include_router(ownership.router)
 
 
 @app.get("/")
