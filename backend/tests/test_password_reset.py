@@ -162,3 +162,96 @@ def test_production_mode_never_exposes_dev_reset_link(client, db_session, monkey
     )
     assert res.status_code == 200
     assert res.json()["dev_reset_link"] is None
+
+
+def test_password_reset_invalidates_existing_jwt_sessions(client, db_session):
+    make_user(
+        db_session,
+        name="Session User",
+        email="session_inv@example.com",
+        password="OldPassword1",
+    )
+
+    old_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "session_inv@example.com", "password": "OldPassword1"},
+    )
+    assert old_login.status_code == 200
+    old_jwt = old_login.json()["access_token"]
+
+    assert (
+        client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {old_jwt}"},
+        ).status_code
+        == 200
+    )
+
+    captured = []
+    with patch(
+        "app.api.routes.auth.send_password_reset_email",
+        side_effect=lambda email, link: captured.append(link) or True,
+    ):
+        client.post(
+            "/api/v1/auth/forgot-password",
+            json={"email": "session_inv@example.com"},
+        )
+    raw_token = captured[0].split("token=")[1]
+
+    reset_res = client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": raw_token, "new_password": "NewPassword1"},
+    )
+    assert reset_res.status_code == 200
+
+    # Existing JWT issued before password reset must now be rejected (401)
+    assert (
+        client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {old_jwt}"},
+        ).status_code
+        == 401
+    )
+
+    # New login issues a fresh JWT with incremented token_version -> 200 OK
+    new_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "session_inv@example.com", "password": "NewPassword1"},
+    )
+    assert new_login.status_code == 200
+    new_jwt = new_login.json()["access_token"]
+    assert (
+        client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {new_jwt}"},
+        ).status_code
+        == 200
+    )
+
+
+def test_smtp_failure_in_production_returns_generic_response_and_no_token(
+    client, db_session, monkeypatch
+):
+    from app.core.config import settings
+
+    make_user(
+        db_session,
+        name="SMTP Fail",
+        email="smtpfail@example.com",
+        password="OldPassword1",
+    )
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "DEBUG", False)
+    monkeypatch.setattr(settings, "SMTP_HOST", "smtp.invalid.local")
+
+    with patch("app.core.email.smtplib.SMTP", side_effect=ConnectionRefusedError("SMTP down")):
+        res = client.post(
+            "/api/v1/auth/forgot-password",
+            json={"email": "smtpfail@example.com"},
+        )
+    assert res.status_code == 200
+    assert (
+        res.json()["message"]
+        == "If an account exists with this email, you will receive password reset instructions."
+    )
+    assert res.json()["dev_reset_link"] is None

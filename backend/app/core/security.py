@@ -22,6 +22,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 def create_access_token(
     subject: str,
     role: str,
+    token_version: int = 1,
     expires_delta: timedelta | None = None,
 ) -> tuple[str, int]:
     """Create a signed JWT access token and return (token, expires_in_seconds)."""
@@ -32,6 +33,7 @@ def create_access_token(
     payload = {
         "sub": subject,
         "role": role,
+        "tv": token_version,
         "iat": int(now.timestamp()),
         "exp": int(expire.timestamp()),
     }

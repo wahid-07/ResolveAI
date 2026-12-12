@@ -48,5 +48,7 @@ def make_user(
     db.add(user)
     db.commit()
     db.refresh(user)
-    token, _ = create_access_token(subject=str(user.id), role=user.role)
+    token, _ = create_access_token(
+        subject=str(user.id), role=user.role, token_version=user.token_version
+    )
     return user, token

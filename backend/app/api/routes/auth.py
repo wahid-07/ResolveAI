@@ -73,6 +73,7 @@ def login_user(
     token, expires_in = create_access_token(
         subject=str(user.id),
         role=user.role,
+        token_version=user.token_version,
     )
     return TokenResponse(
         access_token=token,
@@ -170,6 +171,7 @@ def reset_password(
         )
 
     user.password_hash = hash_password(payload.new_password)
+    user.token_version = (user.token_version or 1) + 1
     record.used_at = now
 
     other_tokens = db.scalars(
