@@ -12,12 +12,14 @@ ResolveAI is an autonomous AI Product and Engineering Agent that understands bus
   - Auth & RBAC (`app/core/security.py`, `app/api/deps.py`, `app/api/routes/auth.py`, `users.py`)
   - Issue Management (`app/api/routes/issues.py`)
   - Persistent Conversations & Messages (`app/api/routes/conversations.py`)
-- **AI Intelligence Layer (`app/services/ai/`):**
+- **AI Intelligence Layer (`app/services/ai/` & `app/services/bug_resolution/`):**
   - `GeminiClient`: async `google-genai` wrapper with timeouts, bounded retries, Pydantic validation, token/latency tracking.
   - `AIOrchestrator`: coordinates `RequirementAgent` and `ClassificationAgent`, persists `ConversationWorkflowState`, `ClassificationHistory`, and `AIExecutionLog`.
+  - `InvestigationOrchestrator` + `SandboxTools` + `RootCauseAnalyzer` + `FixAgent` + `SandboxTestRunner` + `RecoveryManager` + `PullRequestManager`.
 - **Data Layer (PostgreSQL 18 + SQLAlchemy 2 + Alembic):**
   - `users`, `conversations`, `messages`, `issues`
   - `conversation_workflow_states`, `classification_histories`, `ai_execution_logs`
+  - `bug_investigations`, `investigation_evidence`, `fix_proposals`, `test_executions`
 
 ## 3. Authentication vs Authorization (RBAC)
 - **Authentication (Who are you?):** Verifying identity via email/password (`POST /api/v1/auth/login`) and validating signed HS256 JWT tokens on protected endpoints (`get_current_user`). Invalid/missing/expired tokens return `401 Unauthorized`.

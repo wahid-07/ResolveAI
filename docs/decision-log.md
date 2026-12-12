@@ -18,3 +18,11 @@ See also `docs/decisions.md` for Day 1–2 decisions.
 ## Decision 17: Return `200 null` on Uninitialized `/workflow`
 - **Finding:** Playwright console monitoring caught a `404` when a brand-new conversation's `useEffect` queried `/workflow` before the first AI turn completed.
 - **Implemented:** `GET /api/v1/conversations/{id}/workflow` returns `null` (`200 OK`) when uninitialized, keeping browser console error-free.
+
+## Decision 18: Isolated Subprocess for Sandbox API Inspection
+- **Finding:** Importing `sandbox_app.app.main` in-process collided with `backend/app/main.py` in `sys.modules["app.main"]`.
+- **Implemented:** `SandboxTools.inspect_api` runs `TestClient` inside a short-lived Python subprocess with `PYTHONPATH=sandbox_app`, guaranteeing 100% module isolation.
+
+## Decision 19: Isolated Temp Working Copy for Fix Validation
+- **Considered:** Modifying `sandbox_app/` in-place vs copying to an isolated temp directory (`tempfile.mkdtemp` + `shutil.copytree`).
+- **Implemented:** `FixAgent.apply_patch_in_isolated_sandbox` patches a temporary copy so the original reproducible bug in `sandbox_app/` stays intact for repeated demonstrations and production is never touched.
