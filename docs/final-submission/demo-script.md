@@ -1,0 +1,11 @@
+# ResolveAI – 5–7 Minute Demo Script
+
+- **0:00–0:40 Introduction:** Explain ResolveAI — an Autonomous AI Product & Engineering Agent that gathers missing requirements, investigates bugs, authors PRDs, resolves conflicts, and tracks ownership through closure.
+- **0:40–1:20 Architecture:** Briefly walk through the React UI, FastAPI backend, Gemini Orchestrator, PostgreSQL (28 tables), and isolated `sandbox_app/`.
+- **1:20–2:20 Scenario 1 (Ambiguous Bug):** In AI Workspace, submit `"The collection dashboard is showing incorrect numbers."` Show contextual follow-up questions & completeness score. Open Issues -> click **Investigate Bug** -> show 5 real tool evidences, confirmed root cause (`r.status != "pending"` includes `cancelled`), **Propose Fix**, **Approve Fix** (RBAC), and **Run Sandbox Tests** (passes in isolated copy + local PR prepared).
+- **2:20–3:20 Scenario 2 (Ambiguous Product Requirement):** Submit `"We need AI to improve agent productivity."` Show **Analyze Problem** (facts vs assumptions), **Challenge Solution** (alternatives to chatbot), **Generate PRD** (Given/When/Then criteria, `pending_input` metrics), Stakeholder Approvals, and **Generate Tickets**.
+- **3:20–4:00 Scenario 3 (Classification Revision):** Submit `"The system is not allowing agents to call customers after 7 PM."` -> confirm compliance restriction -> show Classification History (`bug -> configuration_operational`).
+- **4:00–4:40 Scenario 4 (Conflicting Requirements):** In PRD Workspace, show Business vs Compliance conflict side-by-side, blocked approval, and authorized resolution creating a new PRD version while preserving history.
+- **4:40–5:30 Scenario 5 (Failed Fix & Recovery):** Show failed test execution, **Retry Recovery** creating a pending revised fix, and bounded escalation report.
+- **5:30–6:15 Knowledge & Ownership:** In Knowledge Base, query `"Why did collection dashboard include cancelled payments?"` -> show grounded RAG answer with source attribution. In Ownership, show Follow-ups, Notifications, and Requester **Reopen** workflow.
+- **6:15–7:00 Conclusion:** Summarize test results, security guardrails, and honest limitations (`pgvector` fallback, no remote GitHub push).
