@@ -5,7 +5,15 @@ from sqlalchemy import create_engine, pool
 from alembic import context
 from app.core.config import settings
 from app.db.session import Base
-from app.models import User, Conversation, Message, Issue
+from app.models import (
+    AIExecutionLog,
+    ClassificationHistory,
+    Conversation,
+    ConversationWorkflowState,
+    Issue,
+    Message,
+    User,
+)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
