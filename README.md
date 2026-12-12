@@ -55,12 +55,12 @@ $env:PYTHONPATH="."
 
 - **Product Management (PRDs, Conflicts, Tickets):** `POST/GET /api/v1/product-requirements`, `GET/PATCH /api/v1/product-requirements/{prd_id}`, `GET /.../versions`, `POST /.../analyze`, `POST /.../challenge-solution`, `POST /.../generate-prd`, `POST /.../generate-acceptance-criteria`, `POST /.../generate-metrics`, `POST /.../analyze-dependencies`, `POST /.../stakeholders`, `POST /.../reviews`, `POST /.../conflicts`, `POST /api/v1/conflicts/{conflict_id}/resolve`, `POST /.../generate-tickets`
 
+- **Knowledge & RAG:** `POST/GET /api/v1/knowledge/sources`, `POST /.../ingest`, `POST /api/v1/knowledge/search`, `POST /api/v1/knowledge/ask`, `POST /api/v1/knowledge/feedback`, `POST /.../feedback/{id}/review`, `GET/POST /api/v1/knowledge/conflicts`, `POST /.../conflicts/{id}/review`
+- **Ownership, Follow-ups & Verification:** `GET/PATCH /api/v1/issues/{id}/ownership`, `GET/POST /api/v1/issues/{id}/blockers`, `POST /api/v1/blockers/{id}/resolve`, `GET/POST /api/v1/follow-ups`, `POST /api/v1/follow-ups/run-due`, `GET /api/v1/notifications`, `POST/GET /api/v1/issues/{id}/verification`, `POST /api/v1/issues/{id}/reopen`
+
 ## Known Limitations
 See `docs/known-limitations.md`.
 
 ## Project Status
-- **Day 1:** Project foundation, PostgreSQL schema, Alembic, React shell.
-- **Day 2:** JWT Auth, RBAC, Issues CRUD, Persistent Conversations/Messages, Frontend integration, Pytest & Playwright suites.
-- **Day 3:** Gemini (`gemini-3.5-flash-lite`) integration, AI Orchestrator, Intelligent Requirement Gathering, Explainable Classification & Revision History (`docs/day-3-implementation.md`).
-- **Day 4:** Sandbox Collection App, Controlled Investigation Tools, Evidence-Based RCA, Authorized Isolated Sandbox Fix, Test Validation, Bounded Recovery & Escalation, Local PR Preparation (`docs/day-4-implementation.md`).
-- **Day 5:** Autonomous Product Requirement Management, Solution Challenging, Versioned PRDs, Stakeholder Approvals, Conflict Resolution, Linked Engineering Tickets (`docs/day-5-implementation.md`).
+- **Day 1–5:** Auth, RBAC, Issues, Gemini Orchestrator, Sandbox Bug Resolution, Product Management & PRDs.
+- **Day 6:** Knowledge & RAG (`gemini-embedding-001`), Human Feedback, Knowledge Conflicts, Ownership, Blockers, Persistent Follow-ups, Notifications, Resolution Verification & Reopen (`docs/day-6-implementation.md`).
