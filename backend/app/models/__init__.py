@@ -22,6 +22,17 @@ from app.models.product_management import (
     ProductDecision,
     ProductRequirement,
 )
+from app.models.knowledge_ownership import (
+    AuditEvent,
+    FollowUp,
+    IssueBlocker,
+    KnowledgeChunk,
+    KnowledgeConflict,
+    KnowledgeFeedback,
+    KnowledgeSource,
+    Notification,
+    ResolutionVerification,
+)
 
 __all__ = [
     "User",
@@ -42,4 +53,13 @@ __all__ = [
     "PRDConflict",
     "ProductDecision",
     "EngineeringTicketLink",
+    "KnowledgeSource",
+    "KnowledgeChunk",
+    "KnowledgeFeedback",
+    "KnowledgeConflict",
+    "IssueBlocker",
+    "FollowUp",
+    "Notification",
+    "ResolutionVerification",
+    "AuditEvent",
 ]
