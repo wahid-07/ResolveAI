@@ -73,11 +73,16 @@ export default function WorkspacePage() {
       }
 
       const res = await conversationsAPI.sendMessage(targetId, input.trim());
-      setMessages((prev) => [
-        ...prev,
-        res.data.user_message,
-        res.data.assistant_message,
-      ]);
+      setMessages((prev) => {
+        const existingIds = new Set(prev.map((m) => m.id));
+        const next = [...prev];
+        for (const msg of [res.data.user_message, res.data.assistant_message]) {
+          if (!existingIds.has(msg.id)) {
+            next.push(msg);
+          }
+        }
+        return next;
+      });
       setInput("");
       const updated = await conversationsAPI.list();
       setConversations(updated.data);
