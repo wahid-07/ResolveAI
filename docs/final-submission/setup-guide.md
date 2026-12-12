@@ -34,3 +34,13 @@ docker compose up --build -d
 docker compose exec backend alembic upgrade head
 ```
 *(Note: Docker is not installed on the local development machine; Dockerfiles and `docker-compose.yml` are prepared for containerized deployment.)*
+
+## Local Role Management CLI (First Admin / Developer Bootstrap)
+To safely promote a registered user to `admin` or `developer` locally (without exposing any public HTTP endpoint):
+```powershell
+cd backend
+..\.venv\Scripts\Activate.ps1
+$env:PYTHONPATH="."
+python scripts/manage_role.py --email user@example.com --role admin
+```
+The script requires interactive confirmation (`yes`), updates `users.role`, increments `token_version` to invalidate existing JWT sessions, and records an `AuditEvent`.
