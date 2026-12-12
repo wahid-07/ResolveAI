@@ -7,11 +7,15 @@ from app.core.config import settings
 from app.db.session import Base
 from app.models import (
     AIExecutionLog,
+    BugInvestigation,
     ClassificationHistory,
     Conversation,
     ConversationWorkflowState,
+    FixProposal,
+    InvestigationEvidence,
     Issue,
     Message,
+    TestExecution,
     User,
 )
 

@@ -7,6 +7,12 @@ from app.models.ai_workflow import (
     ClassificationHistory,
     ConversationWorkflowState,
 )
+from app.models.bug_resolution import (
+    BugInvestigation,
+    FixProposal,
+    InvestigationEvidence,
+    TestExecution,
+)
 
 __all__ = [
     "User",
@@ -16,4 +22,8 @@ __all__ = [
     "ConversationWorkflowState",
     "ClassificationHistory",
     "AIExecutionLog",
+    "BugInvestigation",
+    "InvestigationEvidence",
+    "FixProposal",
+    "TestExecution",
 ]
