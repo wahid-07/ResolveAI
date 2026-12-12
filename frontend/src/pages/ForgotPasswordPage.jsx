@@ -6,6 +6,7 @@ import { authAPI } from "../services/api";
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [devResetLink, setDevResetLink] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -13,6 +14,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError("");
     setMessage("");
+    setDevResetLink("");
     setSubmitting(true);
     try {
       const res = await authAPI.forgotPassword(email.trim());
@@ -20,6 +22,9 @@ export default function ForgotPasswordPage() {
         res.data?.message ||
           "If an account exists with this email, you will receive password reset instructions."
       );
+      if (res.data?.dev_reset_link) {
+        setDevResetLink(res.data.dev_reset_link);
+      }
     } catch (err) {
       const detail = err.response?.data?.detail;
       if (Array.isArray(detail)) {
@@ -57,6 +62,20 @@ export default function ForgotPasswordPage() {
           <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2">
             <CheckCircle2 size={18} className="shrink-0 mt-0.5" />
             <span>{message}</span>
+          </div>
+        )}
+
+        {devResetLink && (
+          <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+            <p className="font-semibold">
+              Development Mode Only (SMTP not configured)
+            </p>
+            <a
+              href={devResetLink}
+              className="text-blue-700 underline break-all block"
+            >
+              Open Reset Password Link
+            </a>
           </div>
         )}
 

@@ -97,3 +97,4 @@ class ResetPasswordRequest(BaseModel):
 
 class MessageStatusResponse(BaseModel):
     message: str
+    dev_reset_link: str | None = None

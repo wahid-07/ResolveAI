@@ -141,3 +141,24 @@ def test_reset_password_rejects_expired_and_invalid_tokens(client, db_session):
         ).status_code
         == 400
     )
+
+
+def test_production_mode_never_exposes_dev_reset_link(client, db_session, monkeypatch):
+    from app.core.config import settings
+
+    make_user(
+        db_session,
+        name="Prod User",
+        email="prodreset@example.com",
+        password="OldPassword1",
+    )
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "DEBUG", False)
+    monkeypatch.setattr(settings, "SMTP_HOST", "")
+
+    res = client.post(
+        "/api/v1/auth/forgot-password",
+        json={"email": "prodreset@example.com"},
+    )
+    assert res.status_code == 200
+    assert res.json()["dev_reset_link"] is None

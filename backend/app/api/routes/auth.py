@@ -96,6 +96,7 @@ def forgot_password(
     payload: ForgotPasswordRequest,
     db: Session = Depends(get_db),
 ):
+    dev_reset_link: str | None = None
     user = db.scalar(select(User).where(User.email == payload.email))
     if user is not None:
         now = datetime.now(timezone.utc)
@@ -127,10 +128,17 @@ def forgot_password(
         db.commit()
 
         reset_link = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={raw_token}"
-        send_password_reset_email(user.email, reset_link)
+        sent = send_password_reset_email(user.email, reset_link)
+        if (
+            not sent
+            and settings.APP_ENV.lower() == "development"
+            and settings.DEBUG is True
+        ):
+            dev_reset_link = reset_link
 
     return MessageStatusResponse(
-        message="If an account exists with this email, you will receive password reset instructions."
+        message="If an account exists with this email, you will receive password reset instructions.",
+        dev_reset_link=dev_reset_link,
     )
 
 

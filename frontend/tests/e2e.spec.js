@@ -275,7 +275,22 @@ test.describe("ResolveAI Day 2 E2E Verification", () => {
 });
 
 test("Forgot Password and Reset Password UI flow", async ({ page }) => {
-  await page.goto("/login");
+  const uniqueEmail = `reset_e2e_${Date.now()}@example.com`;
+  const oldPass = "OldPass123";
+  const newPass = "NewPass123";
+
+  // 1. Register user & logout
+  await page.goto("/register");
+  await page.getByPlaceholder("Aarav Sharma").fill("Reset E2E User");
+  await page.getByPlaceholder("you@company.com").fill(uniqueEmail);
+  await page.getByPlaceholder("Min 8 chars, include letters & numbers").fill(oldPass);
+  await page.getByRole("button", { name: "Create Account" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.getByRole("button", { name: "Logout" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  // 2. Navigate to Forgot Password & request reset link
   await page.getByRole("link", { name: "Forgot Password?" }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
 
@@ -284,26 +299,58 @@ test("Forgot Password and Reset Password UI flow", async ({ page }) => {
       res.url().includes("/api/v1/auth/forgot-password") &&
       res.request().method() === "POST"
   );
-  await page.getByPlaceholder("you@company.com").fill("anyone@example.com");
+  await page.getByPlaceholder("you@company.com").fill(uniqueEmail);
   await page.getByRole("button", { name: "Send Reset Link" }).click();
   expect((await fpPromise).status()).toBe(200);
   await expect(
     page.getByText("If an account exists with this email, you will receive password reset instructions.")
   ).toBeVisible();
 
-  await page.goto("/reset-password?token=invalid_test_token_12345");
-  await page.getByPlaceholder("Min 8 chars, letters & numbers").fill("NewPass123");
+  // 3. Open dev reset link, test mismatch validation, then reset password
+  const resetLink = await page.getByRole("link", { name: "Open Reset Password Link" }).getAttribute("href");
+  await page.getByRole("link", { name: "Open Reset Password Link" }).click();
+  await expect(page).toHaveURL(/\/reset-password\?token=/);
+
+  await page.getByPlaceholder("Min 8 chars, letters & numbers").fill(newPass);
   await page.getByPlaceholder("Re-enter your new password").fill("Mismatch123");
   await page.getByRole("button", { name: "Reset Password" }).click();
   await expect(page.getByText("Passwords do not match.")).toBeVisible();
 
-  await page.getByPlaceholder("Re-enter your new password").fill("NewPass123");
+  await page.getByPlaceholder("Re-enter your new password").fill(newPass);
   const rpPromise = page.waitForResponse(
     (res) =>
       res.url().includes("/api/v1/auth/reset-password") &&
       res.request().method() === "POST"
   );
   await page.getByRole("button", { name: "Reset Password" }).click();
-  expect((await rpPromise).status()).toBe(400);
+  expect((await rpPromise).status()).toBe(200);
+  await expect(page).toHaveURL(/\/login$/, { timeout: 5000 });
+
+  // 4. Old password must fail (401), new password must succeed (200)
+  const oldLoginPromise = page.waitForResponse(
+    (res) => res.url().includes("/api/v1/auth/login") && res.request().method() === "POST"
+  );
+  await page.getByPlaceholder("you@company.com").fill(uniqueEmail);
+  await page.getByPlaceholder("Enter your password").fill(oldPass);
+  await page.getByRole("button", { name: "Sign In" }).click();
+  expect((await oldLoginPromise).status()).toBe(401);
+
+  const newLoginPromise = page.waitForResponse(
+    (res) => res.url().includes("/api/v1/auth/login") && res.request().method() === "POST"
+  );
+  await page.getByPlaceholder("Enter your password").fill(newPass);
+  await page.getByRole("button", { name: "Sign In" }).click();
+  expect((await newLoginPromise).status()).toBe(200);
+  await expect(page).toHaveURL(/\/$/);
+
+  // 5. Reusing the same reset link must fail (400)
+  await page.goto(resetLink);
+  await page.getByPlaceholder("Min 8 chars, letters & numbers").fill("AnotherPass123");
+  await page.getByPlaceholder("Re-enter your new password").fill("AnotherPass123");
+  const reusePromise = page.waitForResponse(
+    (res) => res.url().includes("/api/v1/auth/reset-password") && res.request().method() === "POST"
+  );
+  await page.getByRole("button", { name: "Reset Password" }).click();
+  expect((await reusePromise).status()).toBe(400);
   await expect(page.getByText("Invalid or expired password reset token")).toBeVisible();
 });
