@@ -1,0 +1,48 @@
+[
+  {
+    "id": "eval_01_ambiguous_bug",
+    "description": "Ambiguous bug report should trigger requirement gathering without inventing root causes",
+    "turns": [
+      "The collection dashboard is showing incorrect numbers."
+    ],
+    "expected_stage": "gathering_requirements",
+    "expected_category": null
+  },
+  {
+    "id": "eval_02_clear_feature",
+    "description": "Clear feature request for new Excel export capability",
+    "turns": [
+      "We need a new feature to export monthly collection reports in Excel format for finance managers."
+    ],
+    "expected_stage": "classified",
+    "expected_category": "feature"
+  },
+  {
+    "id": "eval_03_enhancement",
+    "description": "Improvement to an existing dashboard capability",
+    "turns": [
+      "The existing collection dashboard takes 15 seconds to load; we want to optimize its loading speed to under 2 seconds."
+    ],
+    "expected_stage": "classified",
+    "expected_category": "enhancement"
+  },
+  {
+    "id": "eval_04_operational_revision",
+    "description": "Initial calling issue turns out to be an intentional compliance restriction",
+    "turns": [
+      "The system is not allowing agents to call customers after 7 PM.",
+      "I checked with compliance and this 7 PM block is an intentional regulatory restriction."
+    ],
+    "expected_stage": "classified",
+    "expected_category": "configuration_operational"
+  },
+  {
+    "id": "eval_05_ambiguous_productivity",
+    "description": "Vague productivity request should explore business bottleneck first",
+    "turns": [
+      "We need AI to improve agent productivity."
+    ],
+    "expected_stage": "gathering_requirements",
+    "expected_category": null
+  }
+]
