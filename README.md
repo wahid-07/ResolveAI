@@ -1,5 +1,10 @@
 # ResolveAI
 
+
+## 🎥 ResolveAI Demo Video
+
+[▶ Watch ResolveAI Demo](https://youtu.be/xwd_PjFDAqU)
+
 ### Autonomous AI Product & Engineering Agent
 
 > **Turn ambiguous employee problem reports into clarified requirements, root-cause-backed bug fixes, versioned PRDs, and verified resolutions—with strict human-in-the-loop guardrails.**
