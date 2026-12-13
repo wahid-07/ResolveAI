@@ -107,6 +107,14 @@ def test_issues_crud_and_permissions(client, db_session):
     )
     assert u1_patch_status.status_code == 403
 
+    # Regular user and developer cannot assign issues
+    u1_assign = client.patch(
+        f"/api/v1/issues/{issue_id}",
+        headers={"Authorization": f"Bearer {u1_token}"},
+        json={"assigned_to": str(dev.id)},
+    )
+    assert u1_assign.status_code == 403
+
     # Admin assigns issue to developer
     assign_res = client.patch(
         f"/api/v1/issues/{issue_id}",
@@ -115,6 +123,14 @@ def test_issues_crud_and_permissions(client, db_session):
     )
     assert assign_res.status_code == 200
     assert assign_res.json()["assigned_to"] == str(dev.id)
+
+    # Developer cannot reassign issue
+    dev_assign = client.patch(
+        f"/api/v1/issues/{issue_id}",
+        headers={"Authorization": f"Bearer {dev_token}"},
+        json={"assigned_to": None},
+    )
+    assert dev_assign.status_code == 403
 
     # Assigned developer updates status
     dev_patch = client.patch(

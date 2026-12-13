@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, require_roles
 from app.db.session import get_db
 from app.models.issue import Issue
+from app.models.product_management import ProductRequirement
 from app.models.knowledge_ownership import (
     FollowUp,
     IssueBlocker,
@@ -169,6 +170,30 @@ def create_follow_up(
     current_user: User = Depends(get_current_user),
     svc: OwnershipService = Depends(get_ownership_service),
 ):
+    role = (current_user.role or "").lower()
+    if payload.issue_id is not None:
+        _get_issue_with_access(db, payload.issue_id, current_user)
+    if payload.prd_id is not None:
+        prd = db.get(ProductRequirement, payload.prd_id)
+        if prd is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="PRD not found"
+            )
+        if role != "admin" and prd.owner_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to schedule follow-ups for this PRD",
+            )
+    if payload.recipient_id != current_user.id and role not in {"admin", "developer"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only developers or admins can schedule follow-ups for other users",
+        )
+    recipient = db.get(User, payload.recipient_id)
+    if recipient is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Recipient user not found"
+        )
     fu, _ = svc.schedule_follow_up(
         db,
         recipient_id=payload.recipient_id,

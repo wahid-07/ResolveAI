@@ -115,3 +115,72 @@ def test_me_valid_token(client, db_session):
     assert res.status_code == 200
     assert res.json()["id"] == str(user.id)
     assert res.json()["email"] == "me@example.com"
+
+
+def test_production_security_validation_blocks_debug_and_weak_secret(monkeypatch):
+    import pytest
+    from app.core.config import Settings
+
+    s_debug = Settings(
+        DATABASE_URL="postgresql+psycopg://u:p@localhost:5432/db",
+        SECRET_KEY="a" * 40,
+        APP_ENV="production",
+        DEBUG=True,
+    )
+    with pytest.raises(RuntimeError, match="DEBUG must be false"):
+        s_debug.validate_runtime_security()
+
+    s_weak = Settings(
+        DATABASE_URL="postgresql+psycopg://u:p@localhost:5432/db",
+        SECRET_KEY="short",
+        APP_ENV="production",
+        DEBUG=False,
+    )
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        s_weak.validate_runtime_security()
+
+    s_cors = Settings(
+        DATABASE_URL="postgresql+psycopg://u:p@localhost:5432/db",
+        SECRET_KEY="b" * 40,
+        CORS_ORIGINS="https://app.resolveai.io/, https://admin.resolveai.io",
+    )
+    assert s_cors.cors_origins_list == [
+        "https://app.resolveai.io",
+        "https://admin.resolveai.io",
+    ]
+
+
+def test_login_and_forgot_password_rate_limiting(client, monkeypatch):
+    from app.core.config import settings
+    from app.core.rate_limit import auth_rate_limiter
+
+    auth_rate_limiter.clear()
+    monkeypatch.setattr(settings, "AUTH_RATE_LIMIT_MAX_REQUESTS", 2)
+    monkeypatch.setattr(settings, "AUTH_RATE_LIMIT_WINDOW_SECONDS", 60)
+    try:
+        for _ in range(2):
+            r = client.post(
+                "/api/v1/auth/login",
+                json={"email": "rl@example.com", "password": "WrongPassword1"},
+            )
+            assert r.status_code == 401
+        r_limited = client.post(
+            "/api/v1/auth/login",
+            json={"email": "rl@example.com", "password": "WrongPassword1"},
+        )
+        assert r_limited.status_code == 429
+        assert "Retry-After" in r_limited.headers
+
+        for _ in range(2):
+            fp = client.post(
+                "/api/v1/auth/forgot-password",
+                json={"email": "unknown_rl@example.com"},
+            )
+            assert fp.status_code == 200
+        fp_limited = client.post(
+            "/api/v1/auth/forgot-password",
+            json={"email": "unknown_rl@example.com"},
+        )
+        assert fp_limited.status_code == 429
+    finally:
+        auth_rate_limiter.clear()

@@ -52,6 +52,10 @@ export const authAPI = {
     api.post("/api/v1/auth/reset-password", { token, new_password }),
 };
 
+export const usersAPI = {
+  list: () => api.get("/api/v1/users"),
+};
+
 export const issuesAPI = {
   list: (params) => api.get("/api/v1/issues", { params }),
   get: (id) => api.get(`/api/v1/issues/${id}`),

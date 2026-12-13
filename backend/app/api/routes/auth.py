@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.email import send_password_reset_email
+from app.core.rate_limit import rate_limit_auth
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -57,7 +58,11 @@ def register_user(
     return user
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    dependencies=[Depends(rate_limit_auth("login"))],
+)
 def login_user(
     payload: UserLoginRequest,
     db: Session = Depends(get_db),
@@ -92,7 +97,11 @@ def _hash_reset_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
-@router.post("/forgot-password", response_model=MessageStatusResponse)
+@router.post(
+    "/forgot-password",
+    response_model=MessageStatusResponse,
+    dependencies=[Depends(rate_limit_auth("forgot_password"))],
+)
 def forgot_password(
     payload: ForgotPasswordRequest,
     db: Session = Depends(get_db),

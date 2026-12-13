@@ -244,6 +244,7 @@ test.describe("ResolveAI Day 2 E2E Verification", () => {
     await expect(page.getByText(createdIssue.title).first()).toBeVisible();
     await page.getByText(createdIssue.title).first().click();
     await expect(page.locator("div.pt-2 select")).toHaveCount(0);
+    await expect(page.getByLabel("Assign Developer")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Logout" }).click();
     await expect(page).toHaveURL(/\/login$/);
@@ -260,6 +261,7 @@ test.describe("ResolveAI Day 2 E2E Verification", () => {
 
     const statusSelect = page.locator("div.pt-2 select");
     await expect(statusSelect).toBeVisible();
+    await expect(page.getByLabel("Assign Developer")).toBeVisible();
 
     const patchPromise = page.waitForResponse(
       (res) =>

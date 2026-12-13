@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -15,15 +16,23 @@ from app.api.routes import (
 from app.core.config import settings
 from app.db.session import get_db
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    settings.validate_runtime_security()
+    yield
+
+
 app = FastAPI(
     title=settings.APP_NAME,
     description="Autonomous AI Product and Engineering Agent",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

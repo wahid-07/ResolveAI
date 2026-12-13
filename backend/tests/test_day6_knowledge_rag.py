@@ -264,3 +264,71 @@ def test_live_gemini_embeddings_and_rag(client, db_session):
     assert ask.status_code == 200
     assert len(ask.json()["chunks"]) >= 1
     assert ask.json()["rag_answer"]["answer"]
+
+
+def test_knowledge_conflict_blocks_unauthorized_restricted_sources(client, db_session):
+    owner, owner_token = make_user(
+        db_session, name="K Owner", email="kowner_sec@example.com", role="user"
+    )
+    _, other_token = make_user(
+        db_session, name="K Other", email="kother_sec@example.com", role="user"
+    )
+
+    pub_id = client.post(
+        "/api/v1/knowledge/sources",
+        headers={"Authorization": f"Bearer {owner_token}"},
+        json={
+            "source_type": "business_rule",
+            "title": "Public Rule",
+            "content": "Public rule text.",
+            "visibility": "public",
+        },
+    ).json()["id"]
+
+    priv_id = client.post(
+        "/api/v1/knowledge/sources",
+        headers={"Authorization": f"Bearer {owner_token}"},
+        json={
+            "source_type": "business_rule",
+            "title": "Restricted Rule",
+            "content": "Confidential policy text.",
+            "visibility": "restricted",
+        },
+    ).json()["id"]
+
+    # Unauthorized user cannot create conflict referencing restricted source
+    forbidden = client.post(
+        "/api/v1/knowledge/conflicts",
+        headers={"Authorization": f"Bearer {other_token}"},
+        json={
+            "source_a_id": pub_id,
+            "source_b_id": priv_id,
+            "description": "Cross-user probe",
+        },
+    )
+    assert forbidden.status_code == 403
+
+    # Owner can create conflict, and other_token cannot see it in list
+    created = client.post(
+        "/api/v1/knowledge/conflicts",
+        headers={"Authorization": f"Bearer {owner_token}"},
+        json={
+            "source_a_id": pub_id,
+            "source_b_id": priv_id,
+            "description": "Owner conflict",
+        },
+    )
+    assert created.status_code == 201
+    conflict_id = created.json()["id"]
+
+    other_list = client.get(
+        "/api/v1/knowledge/conflicts",
+        headers={"Authorization": f"Bearer {other_token}"},
+    ).json()
+    assert all(c["id"] != conflict_id for c in other_list)
+
+    owner_list = client.get(
+        "/api/v1/knowledge/conflicts",
+        headers={"Authorization": f"Bearer {owner_token}"},
+    ).json()
+    assert any(c["id"] == conflict_id for c in owner_list)

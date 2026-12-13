@@ -1,32 +1,43 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
 .venv/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
 # Secrets
 .env
 .env.*
 !.env.example
 
-# Node
+# Node / Frontend
 node_modules/
 dist/
+.vite/
 
-# IDE
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# IDE & Temp
 .vscode/
+*.bak
+*.tmp
 
-# Logs
+# Logs & Coverage
 *.log
-
-# Python test coverage
 .coverage
 htmlcov/
 
 # OS
 .DS_Store
 Thumbs.db
+[Dd]esktop.ini
 
 # Sandbox runtime artifacts
-sandbox_app/sandbox.db
+sandbox_app/sandbox.db*
 sandbox_app/logs/

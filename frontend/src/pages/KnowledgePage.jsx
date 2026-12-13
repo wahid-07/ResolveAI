@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
-  BookOpen,
+  CheckCircle2,
   Database,
   Loader2,
   Plus,
   Search,
+  Sparkles,
   ThumbsDown,
 } from "lucide-react";
 import { knowledgeAPI } from "../services/api";
@@ -26,6 +27,7 @@ export default function KnowledgePage() {
   const [searching, setSearching] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [feedbackNotice, setFeedbackNotice] = useState("");
   const [showNew, setShowNew] = useState(false);
 
   const [title, setTitle] = useState("");
@@ -66,7 +68,9 @@ export default function KnowledgePage() {
       setShowNew(false);
       await loadData();
     } catch (err) {
-      setError(err.response?.data?.detail || "Failed to ingest knowledge source");
+      setError(
+        err.response?.data?.detail || "Failed to ingest knowledge source"
+      );
     } finally {
       setBusy(false);
     }
@@ -77,6 +81,7 @@ export default function KnowledgePage() {
     if (!query.trim() || searching) return;
     setSearching(true);
     setError("");
+    setFeedbackNotice("");
     try {
       const res = await knowledgeAPI.ask(query.trim());
       setRagResult(res.data);
@@ -89,6 +94,7 @@ export default function KnowledgePage() {
 
   const handleFlagFeedback = async () => {
     if (!ragResult) return;
+    setFeedbackNotice("");
     try {
       await knowledgeAPI.submitFeedback({
         feedback_type: "rag_feedback",
@@ -96,7 +102,7 @@ export default function KnowledgePage() {
         human_correction: "Flagged by user for knowledge review",
         explanation: `Query: ${query}`,
       });
-      alert("Feedback recorded for human review.");
+      setFeedbackNotice("Feedback recorded for human review.");
     } catch (err) {
       setError(err.response?.data?.detail || "Failed to submit feedback");
     }
@@ -104,18 +110,19 @@ export default function KnowledgePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">
+          <h3 className="text-xl font-bold text-[#111827] tracking-tight">
             Knowledge & Continuous Learning (RAG)
           </h3>
-          <p className="text-xs text-slate-500">
-            Ingest historical bugs, PRDs, and business rules for grounded AI retrieval.
+          <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
+            Ingest historical bugs, PRDs, and business rules for grounded AI
+            retrieval.
           </p>
         </div>
         <button
           onClick={() => setShowNew((v) => !v)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 cursor-pointer"
+          className="saas-btn-primary"
         >
           <Plus size={16} />
           {showNew ? "Cancel" : "Add & Index Knowledge"}
@@ -123,16 +130,26 @@ export default function KnowledgePage() {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-[#DC2626] text-sm">
           {error}
+        </div>
+      )}
+
+      {feedbackNotice && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16A34A] text-sm flex items-center gap-2">
+          <CheckCircle2 size={16} />
+          <span>{feedbackNotice}</span>
         </div>
       )}
 
       {showNew && (
         <form
           onSubmit={handleCreateAndIngest}
-          className="bg-white border rounded-xl p-5 space-y-4"
+          className="saas-card p-6 space-y-4"
         >
+          <h4 className="font-semibold text-[#111827]">
+            Ingest Knowledge Source
+          </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input
               required
@@ -140,12 +157,12 @@ export default function KnowledgePage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Source Title (e.g. Collection Dashboard Cancelled Filter Bug)"
-              className="border rounded-lg px-3 py-2 text-sm"
+              className="saas-input"
             />
             <select
               value={sourceType}
               onChange={(e) => setSourceType(e.target.value)}
-              className="border rounded-lg px-3 py-2 text-sm"
+              className="saas-input"
             >
               {SOURCE_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -160,59 +177,69 @@ export default function KnowledgePage() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Paste resolved bug summary, PRD decision, or business rule..."
-            className="w-full border rounded-lg px-3 py-2 text-sm"
+            className="saas-input"
           />
-          <button
-            type="submit"
-            disabled={busy}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
-          >
+          <button type="submit" disabled={busy} className="saas-btn-primary">
             {busy ? "Chunking & Embedding..." : "Save & Ingest"}
           </button>
         </form>
       )}
 
       {/* Grounded RAG Search */}
-      <div className="bg-white border rounded-xl p-5 space-y-4">
-        <form onSubmit={handleAsk} className="flex gap-3">
+      <div className="saas-card p-5 space-y-4">
+        <form onSubmit={handleAsk} className="flex flex-col sm:flex-row gap-3">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ask historical knowledge (e.g. Why did collection dashboard show wrong numbers?)"
-            className="flex-1 border rounded-lg px-3 py-2 text-sm"
+            className="saas-input flex-1"
           />
           <button
             type="submit"
             disabled={!query.trim() || searching}
-            className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="saas-btn-primary px-5 shrink-0"
           >
-            {searching ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
+            {searching ? (
+              <Loader2 size={15} className="animate-spin" />
+            ) : (
+              <Search size={15} />
+            )}
             Ask RAG
           </button>
         </form>
 
         {ragResult && (
-          <div className="p-4 rounded-xl bg-slate-50 border space-y-3 text-xs">
-            <div className="flex justify-between items-start">
-              <p className="font-semibold text-slate-900 text-sm">Grounded Answer</p>
+          <div className="saas-ai-card p-5 space-y-3 text-xs">
+            <div className="flex justify-between items-start gap-3">
+              <p className="font-semibold text-[#111827] text-sm flex items-center gap-1.5">
+                <Sparkles size={15} className="text-[#4F46E5]" />
+                Grounded Answer
+              </p>
               <button
                 onClick={handleFlagFeedback}
-                className="text-slate-600 hover:text-red-600 flex items-center gap-1 cursor-pointer"
+                className="text-[#6B7280] hover:text-[#DC2626] flex items-center gap-1 font-medium transition-colors cursor-pointer"
               >
                 <ThumbsDown size={13} /> Flag Incorrect
               </button>
             </div>
-            <p className="text-slate-800 whitespace-pre-wrap">
+            <p className="text-[#111827] whitespace-pre-wrap leading-relaxed bg-white/90 p-3.5 rounded-xl border border-indigo-100">
               {ragResult.rag_answer.answer}
             </p>
             {ragResult.rag_answer.retrieved_sources?.length > 0 && (
-              <p className="text-slate-600">
-                <span className="font-semibold">Sources: </span>
-                {ragResult.rag_answer.retrieved_sources.join(", ")}
-              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold text-[#4F46E5]">Sources:</span>
+                {ragResult.rag_answer.retrieved_sources.map((src, i) => (
+                  <span
+                    key={i}
+                    className="px-2.5 py-0.5 rounded-full bg-white border border-indigo-200 text-[#4F46E5] font-medium"
+                  >
+                    {src}
+                  </span>
+                ))}
+              </div>
             )}
             {ragResult.rag_answer.conflicting_information?.length > 0 && (
-              <div className="p-2.5 rounded bg-amber-50 border border-amber-200 text-amber-900">
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[#D97706]">
                 <span className="font-semibold">Conflicts Detected: </span>
                 {ragResult.rag_answer.conflicting_information.join(" · ")}
               </div>
@@ -222,24 +249,31 @@ export default function KnowledgePage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border rounded-xl p-5 space-y-3">
-          <h4 className="font-semibold text-sm flex items-center gap-2">
-            <Database size={16} className="text-blue-600" />
+        <div className="saas-card p-5 space-y-3">
+          <h4 className="font-semibold text-sm text-[#111827] flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-[#EEF0FF] text-[#4F46E5] flex items-center justify-center">
+              <Database size={15} />
+            </div>
             Knowledge Sources ({sources.length})
           </h4>
           {sources.length === 0 ? (
-            <p className="text-xs text-slate-500">No knowledge sources yet.</p>
+            <p className="text-xs text-[#6B7280] py-4">
+              No knowledge sources yet.
+            </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {sources.map((s) => (
-                <div key={s.id} className="p-3 rounded-lg border text-xs flex justify-between">
+                <div
+                  key={s.id}
+                  className="p-3.5 rounded-xl border border-[#E5E7EB] bg-[#F5F6FC]/60 text-xs flex justify-between items-start gap-3 hover:border-indigo-200 hover:bg-[#EEF0FF]/40 transition-all"
+                >
                   <div>
-                    <p className="font-semibold text-slate-900">{s.title}</p>
-                    <p className="text-slate-500">
+                    <p className="font-semibold text-[#111827]">{s.title}</p>
+                    <p className="text-[#6B7280] mt-0.5">
                       {s.source_type} · v{s.version} · {s.validity_status}
                     </p>
                   </div>
-                  <span className="px-2 py-0.5 h-fit rounded bg-slate-100 uppercase font-medium">
+                  <span className="px-2.5 py-0.5 h-fit rounded-full bg-emerald-50 text-[#16A34A] border border-emerald-200 uppercase font-semibold text-[10px]">
                     {s.ingestion_status}
                   </span>
                 </div>
@@ -248,19 +282,30 @@ export default function KnowledgePage() {
           )}
         </div>
 
-        <div className="bg-white border rounded-xl p-5 space-y-3">
-          <h4 className="font-semibold text-sm flex items-center gap-2">
-            <AlertTriangle size={16} className="text-amber-600" />
+        <div className="saas-card p-5 space-y-3">
+          <h4 className="font-semibold text-sm text-[#111827] flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-amber-50 text-[#D97706] flex items-center justify-center">
+              <AlertTriangle size={15} />
+            </div>
             Knowledge Conflicts ({conflicts.length})
           </h4>
           {conflicts.length === 0 ? (
-            <p className="text-xs text-slate-500">No knowledge conflicts detected.</p>
+            <p className="text-xs text-[#6B7280] py-4">
+              No knowledge conflicts detected.
+            </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {conflicts.map((c) => (
-                <div key={c.id} className="p-3 rounded-lg border bg-amber-50/40 text-xs">
-                  <p className="font-semibold text-slate-900">{c.description}</p>
-                  <p className="text-slate-600 mt-1">Status: {c.status}</p>
+                <div
+                  key={c.id}
+                  className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 text-xs"
+                >
+                  <p className="font-semibold text-[#111827]">
+                    {c.description}
+                  </p>
+                  <p className="text-[#D97706] font-medium mt-1">
+                    Status: {c.status}
+                  </p>
                 </div>
               ))}
             </div>

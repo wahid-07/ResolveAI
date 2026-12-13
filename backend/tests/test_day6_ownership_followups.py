@@ -151,3 +151,78 @@ def test_scenario_5_and_6_blockers_followups_verification_and_reopen(client, db_
         headers={"Authorization": f"Bearer {rep_token}"},
     ).json()
     assert issue_after["status"] == "reopened"
+
+
+def test_followup_creation_blocks_unauthorized_cross_user_access(client, db_session):
+    owner, owner_token = make_user(
+        db_session, name="FU Owner", email="fu_owner@example.com", role="user"
+    )
+    other, other_token = make_user(
+        db_session, name="FU Other", email="fu_other@example.com", role="user"
+    )
+    dev, dev_token = make_user(
+        db_session, name="FU Dev", email="fu_dev@example.com", role="developer"
+    )
+
+    issue = client.post(
+        "/api/v1/issues",
+        headers={"Authorization": f"Bearer {owner_token}"},
+        json={
+            "title": "Owner private issue",
+            "description": "Testing follow-up authorization boundaries.",
+            "issue_type": "bug",
+            "priority": "medium",
+        },
+    ).json()
+
+    # Normal user cannot schedule follow-up on another user's issue
+    res_other_issue = client.post(
+        "/api/v1/follow-ups",
+        headers={"Authorization": f"Bearer {other_token}"},
+        json={
+            "issue_id": issue["id"],
+            "recipient_id": str(other.id),
+            "follow_up_type": "status_check",
+            "reason": "Cross-user follow-up probe",
+        },
+    )
+    assert res_other_issue.status_code == 403
+
+    # Normal user cannot schedule follow-up targeting another recipient
+    res_other_recipient = client.post(
+        "/api/v1/follow-ups",
+        headers={"Authorization": f"Bearer {owner_token}"},
+        json={
+            "issue_id": issue["id"],
+            "recipient_id": str(other.id),
+            "follow_up_type": "status_check",
+            "reason": "Target other user",
+        },
+    )
+    assert res_other_recipient.status_code == 403
+
+    # Owner CAN schedule follow-up for themselves on their own issue
+    res_self = client.post(
+        "/api/v1/follow-ups",
+        headers={"Authorization": f"Bearer {owner_token}"},
+        json={
+            "issue_id": issue["id"],
+            "recipient_id": str(owner.id),
+            "follow_up_type": "status_check",
+            "reason": "Self reminder",
+        },
+    )
+    assert res_self.status_code == 201
+
+    # Unassigned developer cannot schedule follow-up on owner's issue
+    res_unassigned_dev = client.post(
+        "/api/v1/follow-ups",
+        headers={"Authorization": f"Bearer {dev_token}"},
+        json={
+            "issue_id": issue["id"],
+            "recipient_id": str(owner.id),
+            "follow_up_type": "status_check",
+            "reason": "Unassigned dev probe",
+        },
+    )
+    assert res_unassigned_dev.status_code == 403

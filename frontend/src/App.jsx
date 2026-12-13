@@ -15,9 +15,9 @@ import WorkspacePage from "./pages/WorkspacePage";
 
 function PlaceholderModule({ title }) {
   return (
-    <div className="bg-white p-8 rounded-xl border">
-      <h3 className="text-lg font-semibold">{title}</h3>
-      <p className="text-slate-500 mt-2 text-sm">
+    <div className="saas-card p-8">
+      <h3 className="text-lg font-semibold text-[#111827]">{title}</h3>
+      <p className="text-[#6B7280] mt-2 text-sm">
         This module will be implemented in upcoming development days.
       </p>
     </div>

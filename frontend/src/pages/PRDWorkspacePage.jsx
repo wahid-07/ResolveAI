@@ -8,11 +8,27 @@ import {
   Loader2,
   Plus,
   Scale,
+  Sparkles,
   Ticket,
   Users,
 } from "lucide-react";
 import { prdAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+
+function prdStatusBadge(status) {
+  switch (status) {
+    case "approved":
+      return "bg-emerald-50 text-[#16A34A] border-emerald-200";
+    case "rejected":
+    case "changes_requested":
+      return "bg-red-50 text-[#DC2626] border-red-200";
+    case "in_review":
+    case "pending":
+      return "bg-amber-50 text-[#D97706] border-amber-200";
+    default:
+      return "bg-[#EEF0FF] text-[#4F46E5] border-indigo-200";
+  }
+}
 
 export default function PRDWorkspacePage() {
   const { user } = useAuth();
@@ -117,19 +133,19 @@ export default function PRDWorkspacePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">
+          <h3 className="text-xl font-bold text-[#111827] tracking-tight">
             Product Requirement Management
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
             Business analysis, solution challenging, versioned PRDs, stakeholder
             conflicts & linked engineering tickets.
           </p>
         </div>
         <button
           onClick={() => setShowNew((v) => !v)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-blue-700 cursor-pointer"
+          className="saas-btn-primary"
         >
           <Plus size={16} />
           {showNew ? "Cancel" : "New PRD"}
@@ -137,23 +153,21 @@ export default function PRDWorkspacePage() {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-[#DC2626] text-sm">
           {error}
         </div>
       )}
 
       {showNew && (
-        <form
-          onSubmit={handleCreate}
-          className="bg-white border rounded-xl p-5 space-y-4"
-        >
+        <form onSubmit={handleCreate} className="saas-card p-6 space-y-4">
+          <h4 className="font-semibold text-[#111827]">Create Draft PRD</h4>
           <input
             required
             minLength={3}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="PRD Title (e.g. Agent Productivity & Call Assistance)"
-            className="w-full border rounded-lg px-3 py-2 text-sm"
+            className="saas-input"
           />
           <textarea
             required
@@ -162,13 +176,9 @@ export default function PRDWorkspacePage() {
             value={businessProblem}
             onChange={(e) => setBusinessProblem(e.target.value)}
             placeholder="Describe the business problem..."
-            className="w-full border rounded-lg px-3 py-2 text-sm"
+            className="saas-input"
           />
-          <button
-            type="submit"
-            disabled={busy}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
-          >
+          <button type="submit" disabled={busy} className="saas-btn-primary">
             {busy ? "Creating..." : "Create Draft PRD"}
           </button>
         </form>
@@ -176,77 +186,108 @@ export default function PRDWorkspacePage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* PRD List */}
-        <div className="bg-white border rounded-xl p-4 space-y-2">
-          <p className="font-semibold text-sm border-b pb-2">PRDs ({prds.length})</p>
+        <div className="saas-card p-4 space-y-2 h-fit">
+          <p className="font-semibold text-sm text-[#111827] border-b border-[#E5E7EB] pb-2.5">
+            PRDs ({prds.length})
+          </p>
           {loading ? (
-            <p className="text-xs text-slate-500">Loading...</p>
+            <p className="text-xs text-[#6B7280] py-2">Loading...</p>
           ) : prds.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#6B7280] py-2">
               No PRDs yet. Create one to start product analysis.
             </p>
           ) : (
-            prds.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setSelectedId(p.id)}
-                className={`w-full text-left p-2.5 rounded-lg text-xs cursor-pointer ${
-                  selectedId === p.id
-                    ? "bg-blue-50 text-blue-700 font-medium"
-                    : "hover:bg-slate-50 text-slate-700"
-                }`}
-              >
-                <p className="truncate font-medium">{p.title}</p>
-                <p className="text-[11px] opacity-75 mt-0.5">
-                  v{p.current_version} · {p.status}
-                </p>
-              </button>
-            ))
+            <div className="space-y-1.5">
+              {prds.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => setSelectedId(p.id)}
+                  className={`w-full text-left p-3 rounded-xl text-xs transition-all cursor-pointer ${
+                    selectedId === p.id
+                      ? "bg-[#EEF0FF] text-[#4F46E5] font-semibold border border-indigo-200/80"
+                      : "hover:bg-[#F5F6FC] text-[#111827] border border-transparent"
+                  }`}
+                >
+                  <p className="truncate font-medium">{p.title}</p>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="text-[11px] text-[#6B7280]">
+                      v{p.current_version}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 text-[10px] rounded-full border uppercase font-semibold ${prdStatusBadge(
+                        p.status
+                      )}`}
+                    >
+                      {p.status}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
         {/* PRD Workspace Detail */}
-        <div className="lg:col-span-3 bg-white border rounded-xl p-6 space-y-6">
+        <div className="lg:col-span-3 saas-card p-6 space-y-6">
           {!prd ? (
-            <p className="text-sm text-slate-500">
-              Select a PRD or create a new one.
-            </p>
+            <div className="py-12 text-center">
+              <p className="text-sm text-[#6B7280]">
+                Select a PRD or create a new one.
+              </p>
+            </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] pb-4">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <FileText size={18} className="text-blue-600" />
-                    <h4 className="text-xl font-bold text-slate-900">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-[#EEF0FF] text-[#4F46E5] flex items-center justify-center">
+                      <FileText size={16} />
+                    </div>
+                    <h4 className="text-xl font-bold text-[#111827]">
                       {prd.title}
                     </h4>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Version {prd.current_version} · Status:{" "}
-                    <span className="font-semibold uppercase">{prd.status}</span>
-                  </p>
+                  <div className="flex items-center gap-2 mt-2 text-xs text-[#6B7280]">
+                    <span>Version {prd.current_version}</span>
+                    <span>·</span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full border font-semibold uppercase text-[11px] ${prdStatusBadge(
+                        prd.status
+                      )}`}
+                    >
+                      {prd.status}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
                   <button
                     disabled={busy}
                     onClick={() => runAction(() => prdAPI.analyze(prd.id))}
-                    className="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="bg-[#111827] hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {busy ? <Loader2 size={13} className="animate-spin" /> : <Lightbulb size={13} />}
+                    {busy ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <Lightbulb size={13} />
+                    )}
                     Analyze Problem
                   </button>
                   <button
                     disabled={busy}
                     onClick={() => runAction(() => prdAPI.generatePrd(prd.id))}
-                    className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50"
+                    className="saas-btn-primary px-3.5 py-2 text-xs"
                   >
+                    <Sparkles size={13} />
                     Generate PRD
                   </button>
                   {prd.status === "approved" && (
                     <button
                       disabled={busy}
-                      onClick={() => runAction(() => prdAPI.generateTickets(prd.id))}
-                      className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      onClick={() =>
+                        runAction(() => prdAPI.generateTickets(prd.id))
+                      }
+                      className="bg-[#16A34A] hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <Ticket size={13} />
                       Generate Tickets
@@ -255,18 +296,20 @@ export default function PRDWorkspacePage() {
                 </div>
               </div>
 
-              <div className="text-sm text-slate-700">
-                <span className="font-semibold">Business Problem: </span>
+              <div className="p-4 rounded-xl bg-[#F5F6FC] border border-[#E5E7EB] text-sm text-[#111827]">
+                <span className="font-semibold text-[#4F46E5]">
+                  Business Problem:{" "}
+                </span>
                 {prd.business_problem}
               </div>
 
               {/* Challenge Solution */}
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   value={challengeInput}
                   onChange={(e) => setChallengeInput(e.target.value)}
                   placeholder="Proposed solution to challenge (e.g. Build an AI chatbot)..."
-                  className="flex-1 border rounded-lg px-3 py-1.5 text-xs"
+                  className="saas-input flex-1 py-2 text-xs"
                 />
                 <button
                   disabled={busy || !challengeInput.trim()}
@@ -275,33 +318,45 @@ export default function PRDWorkspacePage() {
                       prdAPI.challengeSolution(prd.id, challengeInput.trim())
                     )
                   }
-                  className="bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50"
+                  className="saas-btn-secondary px-4 py-2 text-xs shrink-0"
                 >
                   Challenge Solution
                 </button>
               </div>
 
               {businessAnalysis && (
-                <div className="p-4 rounded-xl bg-slate-50 border text-xs space-y-2">
-                  <p className="font-semibold text-slate-900">
-                    Business Analysis (Confidence:{" "}
-                    {Math.round((businessAnalysis.confidence || 0) * 100)}%)
-                  </p>
+                <div className="saas-ai-card p-4 text-xs space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <p className="font-semibold text-[#111827] flex items-center gap-1.5">
+                      <Sparkles size={14} className="text-[#4F46E5]" />
+                      Business Analysis
+                    </p>
+                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-indigo-200 text-[#4F46E5] font-semibold">
+                      Confidence:{" "}
+                      {Math.round((businessAnalysis.confidence || 0) * 100)}%
+                    </span>
+                  </div>
                   {businessAnalysis.confirmed_facts?.length > 0 && (
-                    <p>
-                      <span className="font-semibold">Confirmed Facts: </span>
+                    <p className="text-[#111827]">
+                      <span className="font-semibold text-[#16A34A]">
+                        Confirmed Facts:{" "}
+                      </span>
                       {businessAnalysis.confirmed_facts.join(" · ")}
                     </p>
                   )}
                   {businessAnalysis.assumptions?.length > 0 && (
-                    <p>
-                      <span className="font-semibold">Assumptions: </span>
+                    <p className="text-[#111827]">
+                      <span className="font-semibold text-[#D97706]">
+                        Assumptions:{" "}
+                      </span>
                       {businessAnalysis.assumptions.join(" · ")}
                     </p>
                   )}
                   {businessAnalysis.missing_information?.length > 0 && (
-                    <p>
-                      <span className="font-semibold">Missing Info: </span>
+                    <p className="text-[#6B7280]">
+                      <span className="font-semibold text-[#111827]">
+                        Missing Info:{" "}
+                      </span>
                       {businessAnalysis.missing_information.join(" · ")}
                     </p>
                   )}
@@ -309,81 +364,133 @@ export default function PRDWorkspacePage() {
               )}
 
               {solutionChallenge && (
-                <div className="p-4 rounded-xl bg-slate-50 border text-xs space-y-2">
-                  <p className="font-semibold text-slate-900">
+                <div className="saas-ai-card p-4 text-xs space-y-2.5">
+                  <p className="font-semibold text-[#111827]">
                     Solution Challenge & Alternatives
                   </p>
-                  <p>{solutionChallenge.trade_off_summary}</p>
-                  {solutionChallenge.alternatives?.map((alt, idx) => (
-                    <div key={idx} className="p-2 bg-white rounded border">
-                      <span className="font-semibold">{alt.solution_name}: </span>
-                      {alt.description}
-                    </div>
-                  ))}
+                  <p className="text-[#6B7280] leading-relaxed">
+                    {solutionChallenge.trade_off_summary}
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {solutionChallenge.alternatives?.map((alt, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 bg-white rounded-xl border border-indigo-100"
+                      >
+                        <span className="font-semibold text-[#4F46E5]">
+                          {alt.solution_name}:{" "}
+                        </span>
+                        <span className="text-[#111827]">{alt.description}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {doc.functional_requirements?.length > 0 && (
                 <div className="space-y-2 text-xs">
-                  <h5 className="font-semibold text-slate-900">
-                    Functional Requirements ({doc.functional_requirements.length})
+                  <h5 className="font-semibold text-[#111827]">
+                    Functional Requirements (
+                    {doc.functional_requirements.length})
                   </h5>
-                  {doc.functional_requirements.map((r, i) => (
-                    <div key={i} className="p-2.5 rounded-lg border">
-                      <span className="font-semibold text-blue-700">
-                        {r.req_key}:{" "}
-                      </span>
-                      {r.description}
-                    </div>
-                  ))}
+                  <div className="space-y-2">
+                    {doc.functional_requirements.map((r, i) => (
+                      <div
+                        key={i}
+                        className="p-3 rounded-xl border border-[#E5E7EB] bg-white hover:border-indigo-200 transition-colors"
+                      >
+                        <span className="font-semibold text-[#4F46E5]">
+                          {r.req_key}:{" "}
+                        </span>
+                        <span className="text-[#111827]">{r.description}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {doc.acceptance_criteria?.length > 0 && (
                 <div className="space-y-2 text-xs">
-                  <h5 className="font-semibold text-slate-900">
+                  <h5 className="font-semibold text-[#111827]">
                     Acceptance Criteria (Given / When / Then)
                   </h5>
-                  {doc.acceptance_criteria.map((ac, i) => (
-                    <div key={i} className="p-2.5 rounded-lg bg-slate-50 border">
-                      <span className="font-semibold">{ac.req_key} ({ac.case_type}): </span>
-                      Given {ac.given}, When {ac.when}, Then {ac.then}.
-                    </div>
-                  ))}
+                  <div className="space-y-2">
+                    {doc.acceptance_criteria.map((ac, i) => (
+                      <div
+                        key={i}
+                        className="p-3 rounded-xl bg-[#F5F6FC] border border-[#E5E7EB]"
+                      >
+                        <span className="font-semibold text-[#4F46E5]">
+                          {ac.req_key} ({ac.case_type}):{" "}
+                        </span>
+                        <span className="text-[#111827]">
+                          Given {ac.given}, When {ac.when}, Then {ac.then}.
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {doc.success_metrics?.length > 0 && (
                 <div className="space-y-2 text-xs">
-                  <h5 className="font-semibold text-slate-900">Success Metrics</h5>
-                  {doc.success_metrics.map((m, i) => (
-                    <div key={i} className="p-2.5 rounded-lg border">
-                      <span className="font-semibold">{m.metric_name} ({m.metric_type}): </span>
-                      {m.measurement_method} · Baseline: {m.baseline_value} · Target: {m.target_value}
-                    </div>
-                  ))}
+                  <h5 className="font-semibold text-[#111827]">
+                    Success Metrics
+                  </h5>
+                  <div className="space-y-2">
+                    {doc.success_metrics.map((m, i) => (
+                      <div
+                        key={i}
+                        className="p-3 rounded-xl border border-[#E5E7EB] bg-white hover:border-indigo-200 transition-colors"
+                      >
+                        <span className="font-semibold text-[#111827]">
+                          {m.metric_name} ({m.metric_type}):{" "}
+                        </span>
+                        <span className="text-[#6B7280]">
+                          {m.measurement_method} · Baseline: {m.baseline_value} ·
+                          Target: {m.target_value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* Stakeholders */}
-              <div className="border-t pt-4 space-y-2 text-xs">
-                <h5 className="font-semibold flex items-center gap-1.5">
-                  <Users size={14} /> Stakeholders ({stakeholders.length})
+              <div className="border-t border-[#E5E7EB] pt-5 space-y-2.5 text-xs">
+                <h5 className="font-semibold text-[#111827] flex items-center gap-1.5">
+                  <Users size={14} className="text-[#4F46E5]" /> Stakeholders (
+                  {stakeholders.length})
                 </h5>
-                {stakeholders.map((s) => (
-                  <div key={s.id} className="flex justify-between p-2 bg-slate-50 rounded border">
-                    <span>{s.stakeholder_role}</span>
-                    <span className="uppercase font-semibold">{s.approval_status}</span>
-                  </div>
-                ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {stakeholders.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex justify-between items-center p-3 bg-[#F5F6FC] rounded-xl border border-[#E5E7EB]"
+                    >
+                      <span className="font-medium text-[#111827]">
+                        {s.stakeholder_role}
+                      </span>
+                      <span
+                        className={`uppercase font-semibold px-2 py-0.5 rounded-full border text-[10px] ${prdStatusBadge(
+                          s.approval_status
+                        )}`}
+                      >
+                        {s.approval_status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
                 {myStakeholder && myStakeholder.approval_status === "pending" && (
-                  <div className="flex gap-2 pt-1">
+                  <div className="flex gap-2.5 pt-2">
                     <button
                       disabled={busy}
                       onClick={() =>
-                        runAction(() => prdAPI.submitReview(prd.id, "approved", "Approved"))
+                        runAction(() =>
+                          prdAPI.submitReview(prd.id, "approved", "Approved")
+                        )
                       }
-                      className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 cursor-pointer"
+                      className="bg-[#16A34A] hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <CheckCircle2 size={13} /> Approve PRD
                     </button>
@@ -391,10 +498,14 @@ export default function PRDWorkspacePage() {
                       disabled={busy}
                       onClick={() =>
                         runAction(() =>
-                          prdAPI.submitReview(prd.id, "changes_requested", "Needs clarification")
+                          prdAPI.submitReview(
+                            prd.id,
+                            "changes_requested",
+                            "Needs clarification"
+                          )
                         )
                       }
-                      className="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-medium cursor-pointer"
+                      className="bg-[#D97706] hover:bg-amber-700 text-white px-3.5 py-2 rounded-xl font-medium transition-colors cursor-pointer"
                     >
                       Request Changes
                     </button>
@@ -404,24 +515,33 @@ export default function PRDWorkspacePage() {
 
               {/* Conflicts */}
               {conflicts.length > 0 && (
-                <div className="border-t pt-4 space-y-2 text-xs">
-                  <h5 className="font-semibold flex items-center gap-1.5 text-amber-800">
+                <div className="border-t border-[#E5E7EB] pt-5 space-y-2.5 text-xs">
+                  <h5 className="font-semibold flex items-center gap-1.5 text-[#D97706]">
                     <Scale size={14} /> Stakeholder Conflicts ({conflicts.length})
                   </h5>
                   {conflicts.map((c) => (
-                    <div key={c.id} className="p-3 rounded-xl border bg-amber-50/50 space-y-2">
-                      <div className="flex justify-between font-semibold">
+                    <div
+                      key={c.id}
+                      className="p-4 rounded-xl border border-amber-200 bg-amber-50/60 space-y-3"
+                    >
+                      <div className="flex justify-between font-semibold text-[#111827]">
                         <span>{c.conflict_type}</span>
-                        <span className="uppercase">{c.status}</span>
+                        <span className="uppercase text-[#D97706]">
+                          {c.status}
+                        </span>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        <div className="p-2 bg-white rounded border">
-                          <p className="font-semibold">{c.stakeholder_a}</p>
-                          <p>{c.requirement_a}</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <div className="p-3 bg-white rounded-xl border border-amber-200/80">
+                          <p className="font-semibold text-[#4F46E5] mb-1">
+                            {c.stakeholder_a}
+                          </p>
+                          <p className="text-[#111827]">{c.requirement_a}</p>
                         </div>
-                        <div className="p-2 bg-white rounded border">
-                          <p className="font-semibold">{c.stakeholder_b}</p>
-                          <p>{c.requirement_b}</p>
+                        <div className="p-3 bg-white rounded-xl border border-amber-200/80">
+                          <p className="font-semibold text-[#7C3AED] mb-1">
+                            {c.stakeholder_b}
+                          </p>
+                          <p className="text-[#111827]">{c.requirement_b}</p>
                         </div>
                       </div>
                       {c.status !== "resolved" && c.resolution_options?.[0] && (
@@ -430,12 +550,13 @@ export default function PRDWorkspacePage() {
                           onClick={() =>
                             runAction(() =>
                               prdAPI.resolveConflict(c.id, {
-                                selected_resolution: c.resolution_options[0].option_title,
+                                selected_resolution:
+                                  c.resolution_options[0].option_title,
                                 rationale: "Resolved via stakeholder decision",
                               })
                             )
                           }
-                          className="bg-slate-900 text-white px-3 py-1 rounded text-xs cursor-pointer"
+                          className="bg-[#111827] hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer"
                         >
                           Resolve with: {c.resolution_options[0].option_title}
                         </button>
@@ -446,36 +567,48 @@ export default function PRDWorkspacePage() {
               )}
 
               {/* Decisions, Versions & Tickets */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-4 text-xs">
-                <div>
-                  <h5 className="font-semibold flex items-center gap-1 mb-1.5">
-                    <GitBranch size={13} /> Versions ({detail?.versions?.length || 0})
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-[#E5E7EB] pt-5 text-xs">
+                <div className="p-3.5 rounded-xl bg-[#F5F6FC] border border-[#E5E7EB]">
+                  <h5 className="font-semibold text-[#111827] flex items-center gap-1.5 mb-2">
+                    <GitBranch size={13} className="text-[#4F46E5]" /> Versions (
+                    {detail?.versions?.length || 0})
                   </h5>
-                  {detail?.versions?.map((v) => (
-                    <p key={v.id} className="text-slate-600">
-                      v{v.version_number}: {v.change_summary}
-                    </p>
-                  ))}
+                  <div className="space-y-1">
+                    {detail?.versions?.map((v) => (
+                      <p key={v.id} className="text-[#6B7280]">
+                        <span className="font-semibold text-[#111827]">
+                          v{v.version_number}:
+                        </span>{" "}
+                        {v.change_summary}
+                      </p>
+                    ))}
+                  </div>
                 </div>
-                <div>
-                  <h5 className="font-semibold flex items-center gap-1 mb-1.5">
-                    <AlertTriangle size={13} /> Decisions ({decisions.length})
+                <div className="p-3.5 rounded-xl bg-[#F5F6FC] border border-[#E5E7EB]">
+                  <h5 className="font-semibold text-[#111827] flex items-center gap-1.5 mb-2">
+                    <AlertTriangle size={13} className="text-[#D97706]" />{" "}
+                    Decisions ({decisions.length})
                   </h5>
-                  {decisions.map((d) => (
-                    <p key={d.id} className="text-slate-600">
-                      {d.decision} ({d.decision_owner})
-                    </p>
-                  ))}
+                  <div className="space-y-1">
+                    {decisions.map((d) => (
+                      <p key={d.id} className="text-[#6B7280]">
+                        {d.decision} ({d.decision_owner})
+                      </p>
+                    ))}
+                  </div>
                 </div>
-                <div>
-                  <h5 className="font-semibold flex items-center gap-1 mb-1.5">
-                    <Ticket size={13} /> Tickets ({tickets.length})
+                <div className="p-3.5 rounded-xl bg-[#F5F6FC] border border-[#E5E7EB]">
+                  <h5 className="font-semibold text-[#111827] flex items-center gap-1.5 mb-2">
+                    <Ticket size={13} className="text-[#16A34A]" /> Tickets (
+                    {tickets.length})
                   </h5>
-                  {tickets.map((t) => (
-                    <p key={t.id} className="text-slate-600">
-                      [{t.ticket_type}] {t.requirement_key}
-                    </p>
-                  ))}
+                  <div className="space-y-1">
+                    {tickets.map((t) => (
+                      <p key={t.id} className="text-[#6B7280]">
+                        [{t.ticket_type}] {t.requirement_key}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </div>
             </>

@@ -1,12 +1,77 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-primary: #4f46e5;
+  --color-brand-secondary: #7c3aed;
+  --color-brand-navy: #0f172a;
+  --color-brand-bg: #f5f6fc;
+  --color-brand-surface: #ffffff;
+  --color-brand-lavender: #eef0ff;
+  --color-brand-border: #e5e7eb;
+  --color-brand-text: #111827;
+  --color-brand-muted: #6b7280;
+  --color-brand-success: #16a34a;
+  --color-brand-warning: #d97706;
+  --color-brand-error: #dc2626;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(135deg, #f5f6fc 0%, #eef2ff 50%, #f0f7ff 100%);
+  background-attachment: fixed;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .saas-app-bg {
+    background:
+      radial-gradient(circle at 88% 8%, rgba(124, 58, 237, 0.08), transparent 36%),
+      radial-gradient(circle at 12% 90%, rgba(79, 70, 229, 0.07), transparent 40%),
+      linear-gradient(135deg, #f5f6fc 0%, #eef2ff 50%, #f0f7ff 100%);
+  }
+
+  .saas-auth-bg {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.14), transparent 42%),
+      radial-gradient(circle at 80% 18%, rgba(124, 58, 237, 0.12), transparent 40%),
+      radial-gradient(circle at 50% 88%, rgba(59, 130, 246, 0.1), transparent 45%),
+      linear-gradient(135deg, #f5f6fc 0%, #eef2ff 52%, #eff6ff 100%);
+  }
+
+  .saas-sidebar-bg {
+    background: linear-gradient(180deg, #0f172a 0%, #151934 55%, #1e1b4b 100%);
+  }
+
+  .saas-card {
+    @apply bg-white/95 backdrop-blur-xs rounded-2xl border border-[#E5E7EB]/90 shadow-[0_1px_3px_rgba(17,24,39,0.04),0_6px_20px_rgba(79,70,229,0.04)] transition-all duration-200;
+  }
+
+  .saas-card-hover {
+    @apply bg-white/95 backdrop-blur-xs rounded-2xl border border-[#E5E7EB]/90 shadow-[0_1px_3px_rgba(17,24,39,0.04),0_6px_20px_rgba(79,70,229,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(79,70,229,0.09)] hover:border-indigo-200;
+  }
+
+  .saas-ai-card {
+    background:
+      radial-gradient(circle at 95% 10%, rgba(124, 58, 237, 0.1), transparent 45%),
+      linear-gradient(135deg, rgba(238, 240, 255, 0.92) 0%, rgba(240, 246, 255, 0.92) 100%);
+    @apply rounded-2xl border border-indigo-200/80 shadow-[0_4px_18px_rgba(79,70,229,0.06)];
+  }
+
+  .saas-input {
+    @apply w-full bg-white border border-[#E5E7EB] rounded-xl px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#6B7280]/70 transition-all focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 focus:border-[#4F46E5];
+  }
+
+  .saas-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] hover:from-[#4338CA] hover:to-[#6D28D9] hover:-translate-y-[1px] shadow-sm shadow-indigo-500/25 hover:shadow-md hover:shadow-indigo-500/30 transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0;
+  }
+
+  .saas-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-[#111827] bg-white border border-[#E5E7EB] hover:bg-[#EEF0FF]/60 hover:border-indigo-200 hover:text-[#4F46E5] transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed;
+  }
 }

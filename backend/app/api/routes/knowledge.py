@@ -32,6 +32,15 @@ def get_knowledge_service() -> KnowledgeService:
     return KnowledgeService()
 
 
+def _can_access_source(user: User, source: KnowledgeSource) -> bool:
+    role = (user.role or "").lower()
+    return (
+        source.visibility != "restricted"
+        or role == "admin"
+        or source.owner_id == user.id
+    )
+
+
 @router.post(
     "/sources",
     response_model=KnowledgeSourceResponse,
@@ -226,13 +235,22 @@ def review_knowledge_feedback(
 @router.get("/conflicts", response_model=list[KnowledgeConflictResponse])
 def list_knowledge_conflicts(
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
-    return list(
+    conflicts = list(
         db.scalars(
             select(KnowledgeConflict).order_by(KnowledgeConflict.created_at.desc())
         ).all()
     )
+    if (current_user.role or "").lower() == "admin":
+        return conflicts
+    visible: list[KnowledgeConflict] = []
+    for conflict in conflicts:
+        sa = db.get(KnowledgeSource, conflict.source_a_id)
+        sb = db.get(KnowledgeSource, conflict.source_b_id)
+        if sa and sb and _can_access_source(current_user, sa) and _can_access_source(current_user, sb):
+            visible.append(conflict)
+    return visible
 
 
 @router.post(
@@ -252,6 +270,11 @@ def create_knowledge_conflict(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="One or both knowledge sources not found",
+        )
+    if not _can_access_source(current_user, sa) or not _can_access_source(current_user, sb):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to reference a restricted knowledge source",
         )
     return svc.record_conflict(
         db,
